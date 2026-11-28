@@ -99,13 +99,13 @@ export default function DashboardPage() {
         <div className="sidebar-rule" />
         <p className="sidebar-label">ESPAÇO DE TRABALHO</p>
         <nav className="dashboard-nav" aria-label="Navegação administrativa">
-          <a className="nav-entry selected" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span><VyraStar className="nav-star" /></a>
-          <a className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span><span className="nav-status">Abrir</span></a>
-          <a className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span><span className="nav-status">Abrir</span></a>
-          <a className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span><span className="nav-status">Abrir</span></a>
-          <a className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span><span className="nav-status">Abrir</span></a>
-          <a className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span><span className="nav-status">Abrir</span></a>
-          <a className="nav-entry" href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span><span className="nav-status">Abrir</span></a>
+          <a className="nav-entry selected" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span><svg className="nav-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 24.8 15.2 38.5 20 24.8 24.8 20 38.5 15.2 24.8 1.5 20 15.2 15.2 20 1.5Z" fill="currentColor" /></svg></a>
+          <a className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></a>
+          <a className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></a>
+          <a className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span></a>
+          <a className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></a>
+          <a className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span></a>
+          <a className="nav-entry" href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span></a>
         </nav>
         <div className="sidebar-signature">
           <VyraStar className="signature-star" />
