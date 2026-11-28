@@ -820,3 +820,70 @@ button,input,textarea{font:inherit}
   .managed-client-controls{align-items:flex-end;gap:12px}
   .delete-client-button{font-size:7px;padding:8px 9px}
 }
+
+
+/* VYRA portfolio: detailed admin editor and client-facing showcase */
+.portfolio-admin-layout{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:18px;align-items:start;margin:24px 0 48px}
+.portfolio-service-picker{position:sticky;top:18px;padding:16px;background:#100e15;border:1px solid #34283f;border-radius:7px}
+.portfolio-picker-head,.portfolio-picker-row,.portfolio-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.portfolio-picker-head{margin-bottom:14px}
+.portfolio-picker-row{padding:9px 0;border-top:1px solid #302838}
+.portfolio-picker-row>button:first-child{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:#fff;cursor:pointer}
+.portfolio-picker-row strong{display:block;font:600 12px 'Montserrat',sans-serif;overflow-wrap:anywhere}
+.portfolio-picker-row small{display:block;margin-top:6px;color:#a99bad;font:700 7px 'Montserrat',sans-serif;letter-spacing:.12em}
+.portfolio-picker-row.active strong{color:#d9b8f7}
+.portfolio-delete{width:28px;height:28px;border:1px solid #70414b;background:#211418;color:#edb2b9;border-radius:4px;font-size:18px;cursor:pointer}
+.portfolio-editor{min-width:0}
+.portfolio-editor>form,.portfolio-subeditor{padding:20px;margin-bottom:16px;background:#100e15;border:1px solid #34283f;border-radius:7px}
+.portfolio-editor label{display:grid;gap:8px;margin:13px 0;color:#bdb2c7;font:700 8px 'Montserrat',sans-serif;letter-spacing:.1em}
+.portfolio-editor input:not([type=checkbox]),.portfolio-editor textarea{width:100%;padding:12px;background:#211d29;border:1px solid #45394f;border-radius:5px;color:#fff;font:400 12px/1.7 'Montserrat',sans-serif;letter-spacing:normal;text-transform:none}
+.portfolio-editor textarea{resize:vertical}
+.portfolio-editor .briefing-editor-top{display:flex;gap:12px;align-items:flex-start}
+.portfolio-editor .briefing-editor-top>label{flex:1;min-width:0}
+.portfolio-editor-options{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}
+.portfolio-editor-options label{display:flex;align-items:center;gap:8px;margin:0}
+.portfolio-editor-options input{accent-color:#bd83ee}
+.portfolio-subeditor{margin-top:16px}
+.portfolio-item-editor{padding:15px;margin:12px 0;background:#15121c;border:1px solid #34283f;border-radius:6px}
+.portfolio-item-head{margin-bottom:10px}
+.portfolio-item-head>strong{color:#c49bff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.14em}
+.portfolio-upload-control{display:inline-flex!important;align-items:center;gap:12px;padding:12px 15px;border:1px solid #765a8c;border-radius:5px;color:#eadcf4!important;cursor:pointer}
+.portfolio-upload-control input{max-width:220px;font-size:9px!important}
+.portfolio-admin-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:18px}
+.portfolio-admin-image{position:relative;aspect-ratio:1;overflow:hidden;background:#211d29;border:1px solid #45394f}
+.portfolio-admin-image img{width:100%;height:100%;object-fit:cover}
+.portfolio-admin-image button{position:absolute;right:6px;bottom:6px;padding:7px 9px;border:1px solid #e99aaa;background:#211418eF;color:#f3c4cb;font:700 7px 'Montserrat',sans-serif;letter-spacing:.1em;cursor:pointer}
+.client-portfolio-page{background:radial-gradient(ellipse at 85% 0%,#261831 0%,#100d12 42%,#0b090b 100%)}
+.client-portfolio-services{display:grid;gap:28px;margin-top:35px}
+.client-portfolio-service{padding:clamp(18px,3.5vw,38px);background:linear-gradient(145deg,#17121d,#0e0b10);border:1px solid #403047;box-shadow:0 22px 65px #0005}
+.client-portfolio-service-head{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;padding-bottom:23px;border-bottom:1px solid #3a2d40}
+.client-portfolio-index,.client-portfolio-label{color:#c49bff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.client-portfolio-service-head h2{margin:12px 0;font:400 clamp(30px,5vw,54px)/1 'DM Serif Display',Georgia,serif;color:#fff}
+.client-portfolio-service-head h2 i{color:#c49bff;font-style:normal}
+.client-portfolio-service-head>div:first-child>p:last-child{max-width:620px;color:#b7aaba;font:400 11px/1.8 'Montserrat',sans-serif}
+.client-portfolio-main-price{min-width:150px;padding:14px;background:#21182a;border:1px solid #624878}
+.client-portfolio-main-price small{display:block;color:#bba5ca;font:700 7px 'Montserrat',sans-serif;letter-spacing:.14em}
+.client-portfolio-main-price strong{display:block;margin-top:9px;color:#e4caff;font:600 14px 'Montserrat',sans-serif}
+.client-portfolio-introduction,.client-portfolio-specs{max-width:900px;padding:24px 0}
+.client-portfolio-introduction>p:last-child,.client-portfolio-specs>p:last-child{margin:10px 0 0;color:#d0c6d3;font:400 11px/2 'Montserrat',sans-serif;white-space:pre-line}
+.client-portfolio-items,.client-portfolio-gallery-section{padding:22px 0}
+.client-portfolio-item-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.client-portfolio-item{padding:18px;background:#1b1520;border:1px solid #403047}
+.client-portfolio-item>span{color:#c49bff}
+.client-portfolio-item h3{margin:10px 0 7px;color:#fff;font:600 16px 'League Spartan',sans-serif}
+.client-portfolio-item p{color:#b7aaba;font:400 9px/1.8 'Montserrat',sans-serif;white-space:pre-line}
+.client-portfolio-item strong{display:block;margin-top:14px;color:#e4caff;font:600 12px 'Montserrat',sans-serif}
+.client-portfolio-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(85px,13vw,175px);grid-auto-flow:dense;gap:9px;margin-top:16px}
+.client-portfolio-mosaic-item{min-width:0;min-height:0;margin:0;overflow:hidden;background:#21182a;border:1px solid #44334e;aspect-ratio:1}
+.client-portfolio-mosaic-item img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.client-portfolio-mosaic-item:hover img{transform:scale(1.045)}
+.client-portfolio-mosaic-item.mosaic-0,.client-portfolio-mosaic-item.mosaic-3,.client-portfolio-mosaic-item.mosaic-6{grid-column:span 2;grid-row:span 2}
+.client-portfolio-service-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:20px;padding-top:20px;border-top:1px solid #3a2d40}
+.client-portfolio-service-footer>span{color:#a99bad;font:700 8px 'Montserrat',sans-serif;letter-spacing:.13em}
+.client-portfolio-service-footer .client-service-cta{display:inline-flex;gap:10px;align-items:center}
+.client-portfolio-signature{display:grid;justify-items:center;gap:7px;margin:55px auto 10px;text-align:center}
+.client-portfolio-signature>span{color:#c49bff;font-size:28px}
+.client-portfolio-signature p{margin:0;color:#fff;font:700 15px 'Montserrat',sans-serif;letter-spacing:.3em}
+.client-portfolio-signature small{color:#a99bad;font:700 7px 'Montserrat',sans-serif;letter-spacing:.18em}
+@media(max-width:850px){.portfolio-admin-layout{grid-template-columns:1fr}.portfolio-service-picker{position:static}.portfolio-service-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.portfolio-picker-head{grid-column:1/-1}.portfolio-picker-row{min-width:0}}
+@media(max-width:600px){.portfolio-editor>form,.portfolio-subeditor{padding:14px}.portfolio-editor .briefing-editor-top{display:grid;grid-template-columns:1fr}.portfolio-editor .briefing-editor-top>label{width:100%}.portfolio-service-picker{grid-template-columns:1fr}.client-portfolio-service-head{flex-direction:column}.client-portfolio-main-price{width:100%}.client-portfolio-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(100px,34vw,170px)}.client-portfolio-mosaic-item.mosaic-0,.client-portfolio-mosaic-item.mosaic-3,.client-portfolio-mosaic-item.mosaic-6{grid-column:span 2;grid-row:span 2}.client-portfolio-service-footer{align-items:flex-start;flex-direction:column}}
