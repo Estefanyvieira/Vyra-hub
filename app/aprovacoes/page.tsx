@@ -127,14 +127,15 @@ export default function AdminApprovalsPage() {
     <aside className="vyra-sidebar">
       <Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span><span className="vyra-mark">✦</span></Link>
       <p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule" /><p className="sidebar-label">ESPAÇO DE TRABALHO</p>
-      <nav className="dashboard-nav">
-        <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
-        <Link className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-        <Link className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></Link>
-        <Link className="nav-entry selected" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span><span className="nav-status">Ativo</span></Link>
-        <Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link>
-        <div className="nav-entry disabled"><span className="nav-number">06</span><span className="nav-name">Financeiro</span><span className="nav-status">Em breve</span></div>
-      </nav>
+      <nav className="dashboard-nav" aria-label="Navegação administrativa">
+          <Link className={"nav-entry"} href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span><span className="nav-status">Abrir</span></Link>
+          <Link className={"nav-entry"} href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span><span className="nav-status">Abrir</span></Link>
+          <Link className={"nav-entry"} href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span><span className="nav-status">Abrir</span></Link>
+          <Link className={"nav-entry selected"} href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span><span className="nav-status">Ativo</span></Link>
+          <Link className={"nav-entry"} href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span><span className="nav-status">Abrir</span></Link>
+          <Link className={"nav-entry"} href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span><span className="nav-status">Abrir</span></Link>
+          <Link className={"nav-entry"} href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span><span className="nav-status">Abrir</span></Link>
+        </nav>
       <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br/>MAIS IMPACTO.</span></div>
     </aside>
     <section className="dashboard-main">
