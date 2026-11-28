@@ -134,26 +134,48 @@ export default function AdminPortfolioPage() {
   }
 
   async function uploadImages(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files || []);
-    event.target.value = "";
-    if (!selectedId || !files.length) return;
-    setUploading(true); setMessage("");
+    const input = event.currentTarget;
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    if (!selectedId) {
+      setMessage("Salve e selecione um serviço antes de adicionar imagens.");
+      input.value = "";
+      return;
+    }
+    setUploading(true);
+    setMessage(files.length === 1 ? "Preparando " + files[0].name + "..." : "Preparando " + files.length + " imagens...");
     try {
       const sb = supabaseBrowser();
+      let uploaded = 0;
       for (const file of files) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use imagens JPG, PNG ou WEBP.");
-        if (file.size > 15 * 1024 * 1024) throw new Error("Cada imagem deve ter no máximo 15 MB.");
-        const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+        const extension = file.name.split(".").pop()?.toLowerCase() || "";
+        const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+        const contentType = file.type || mimeByExtension[extension];
+        if (!contentType || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+          throw new Error("O arquivo " + file.name + " não é JPG, PNG ou WEBP. Escolha uma imagem nesses formatos.");
+        }
+        if (file.size > 15 * 1024 * 1024) throw new Error("A imagem " + file.name + " ultrapassa o limite de 15 MB.");
+        const ext = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
         const path = selectedId + "/" + crypto.randomUUID() + "." + ext;
-        const { error: uploadError } = await sb.storage.from("service-portfolio").upload(path, file, { contentType: file.type });
-        if (uploadError) throw uploadError;
-        const { error: rowError } = await sb.from("service_gallery").insert({ service_id: selectedId, storage_path: path, alt_text: file.name, display_order: gallery.length });
-        if (rowError) { await sb.storage.from("service-portfolio").remove([path]); throw rowError; }
+        setMessage("Enviando " + file.name + "...");
+        const { error: uploadError } = await sb.storage.from("service-portfolio").upload(path, file, { contentType, upsert: false });
+        if (uploadError) throw new Error("Falha ao enviar " + file.name + ": " + uploadError.message);
+        const { error: rowError } = await sb.from("service_gallery").insert({ service_id: selectedId, storage_path: path, alt_text: file.name, display_order: gallery.length + uploaded });
+        if (rowError) {
+          await sb.storage.from("service-portfolio").remove([path]);
+          throw new Error("A imagem foi enviada, mas não pôde ser adicionada à galeria: " + rowError.message);
+        }
+        uploaded++;
       }
       await selectService(selectedId);
-      setMessage(files.length === 1 ? "Imagem adicionada à galeria." : files.length + " imagens adicionadas à galeria.");
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Não foi possível enviar as imagens."); }
-    finally { setUploading(false); }
+      setMessage(uploaded === 1 ? "Imagem adicionada à galeria com sucesso." : uploaded + " imagens adicionadas à galeria com sucesso.");
+    } catch (e) {
+      console.error("Erro ao adicionar imagens ao portfólio:", e);
+      setMessage(e instanceof Error ? e.message : "Não foi possível enviar as imagens. Tente novamente.");
+    } finally {
+      input.value = "";
+      setUploading(false);
+    }
   }
 
   async function deleteImage(image: GalleryImage) {
