@@ -132,7 +132,7 @@ export default function AdminApprovalsPage() {
         <Link className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
         <Link className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></Link>
         <Link className="nav-entry selected" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span><span className="nav-status">Ativo</span></Link>
-        <div className="nav-entry disabled"><span className="nav-number">05</span><span className="nav-name">Arquivos</span><span className="nav-status">Em breve</span></div>
+        <Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link>
         <div className="nav-entry disabled"><span className="nav-number">06</span><span className="nav-name">Financeiro</span><span className="nav-status">Em breve</span></div>
       </nav>
       <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br/>MAIS IMPACTO.</span></div>
