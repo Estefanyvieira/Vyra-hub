@@ -80,7 +80,8 @@ export async function DELETE(request: NextRequest) {
     const detail = deleteClientError.code === "23503"
       ? "Há registros relacionados que ainda impedem a exclusão."
       : "O banco de dados recusou a operação.";
-    return fail(`Não foi possível excluir a empresa. ${detail} Nenhum dado foi removido. Código: ${deleteClientError.code || "não informado"}.`, 500);
+    const diagnostic = deleteClientError.message ? ` Detalhe: ${deleteClientError.message}` : "";
+    return fail(`Não foi possível excluir a empresa. ${detail} Nenhum dado foi removido. Código: ${deleteClientError.code || "não informado"}.${diagnostic}`, 500);
   }
 
   const cleanupWarnings: string[] = [];
