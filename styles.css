@@ -807,3 +807,16 @@ button,input,textarea{font:inherit}
 .briefing-log-diffs small{color:#a99bad;font:700 7px 'Montserrat',sans-serif;letter-spacing:.1em}
 .briefing-log-diffs p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media print{.client-briefing-video-title,.client-briefing-stage-title{color:#111!important;background:#fff!important;border:0!important;padding:4px 0!important}}
+
+
+/* Ações administrativas da carteira de empresas */
+.managed-client-open{display:block;color:inherit;text-decoration:none}
+.managed-client-open:hover h3{color:#c49bff}
+.managed-client-controls{display:flex;flex-direction:column;align-items:flex-end;gap:16px;flex:0 0 auto}
+.delete-client-button{border:1px solid rgba(232,112,133,.42);background:rgba(112,35,53,.13);color:#e99aaa;border-radius:4px;padding:9px 12px;font:700 8px 'Montserrat',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s}
+.delete-client-button:hover:not(:disabled){background:rgba(160,48,70,.25);border-color:#e99aaa}
+.delete-client-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:680px){
+  .managed-client-controls{align-items:flex-end;gap:12px}
+  .delete-client-button{font-size:7px;padding:8px 9px}
+}
