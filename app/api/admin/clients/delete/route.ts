@@ -69,7 +69,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   // A exclusão da empresa remove em cascata os dados relacionados no banco.
-  const { error: deleteClientError } = await supabase.from("clients").delete().eq("id", clientId);
+  const { error: deleteClientError } = await userClient.from("clients").delete().eq("id", clientId);
   if (deleteClientError) {
     console.error("Erro do banco ao excluir empresa:", {
       code: deleteClientError.code,
