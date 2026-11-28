@@ -26,14 +26,24 @@ export async function DELETE(request: NextRequest) {
     return fail(error instanceof Error ? error.message : "Erro de configuração.", 500);
   }
 
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/, "") || "";
+  const authorization = request.headers.get("authorization");
+  const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) return fail("Sessão não encontrada. Entre novamente.", 401);
 
   const { data: authData, error: authError } = await supabase.auth.getUser(token);
   if (authError || !authData.user) return fail("Sua sessão é inválida ou expirou. Entre novamente.", 401);
 
-  const { data: caller, error: callerError } = await supabase
-    .from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!anonKey || !supabaseUrl) return fail("A configuração segura do servidor está incompleta.", 500);
+
+  // Usa a mesma validação autenticada e as mesmas políticas RLS do cadastro de empresas.
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+  const { data: caller, error: callerError } = await userClient
+    .from("profiles").select("role").eq("id", authData.user.id).single();
   if (callerError || caller?.role !== "admin") {
     return fail("Apenas a administração da VYRA pode excluir empresas.", 403);
   }
