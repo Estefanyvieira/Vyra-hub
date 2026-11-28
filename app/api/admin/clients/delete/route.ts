@@ -70,7 +70,18 @@ export async function DELETE(request: NextRequest) {
 
   // A exclusão da empresa remove em cascata os dados relacionados no banco.
   const { error: deleteClientError } = await supabase.from("clients").delete().eq("id", clientId);
-  if (deleteClientError) return fail("Não foi possível excluir a empresa. Nenhum dado foi removido.", 500);
+  if (deleteClientError) {
+    console.error("Erro do banco ao excluir empresa:", {
+      code: deleteClientError.code,
+      message: deleteClientError.message,
+      details: deleteClientError.details,
+      hint: deleteClientError.hint,
+    });
+    const detail = deleteClientError.code === "23503"
+      ? "Há registros relacionados que ainda impedem a exclusão."
+      : "O banco de dados recusou a operação.";
+    return fail(`Não foi possível excluir a empresa. ${detail} Nenhum dado foi removido. Código: ${deleteClientError.code || "não informado"}.`, 500);
+  }
 
   const cleanupWarnings: string[] = [];
 
