@@ -99,35 +99,13 @@ export default function DashboardPage() {
         <div className="sidebar-rule" />
         <p className="sidebar-label">ESPAÇO DE TRABALHO</p>
         <nav className="dashboard-nav" aria-label="Navegação administrativa">
-          {sections.map(([number, label, status], index) => (
-            index === 1 ? (
-              <a className="nav-entry" href="/clientes" key={number}>
-                <span className="nav-number">{number}</span>
-                <span className="nav-name">{label}</span>
-                <span className="nav-status">Abrir</span>
-              </a>
-            ) : index === 2 ? (
-              <a className="nav-entry" href="/conteudo" key={number}>
-                <span className="nav-number">{number}</span>
-                <span className="nav-name">{label}</span>
-                <span className="nav-status">Abrir</span>
-              </a>
-            ) : index === 3 ? (
-              <a className="nav-entry" href="/aprovacoes" key={number}><span className="nav-number">{number}</span><span className="nav-name">{label}</span><span className="nav-status">Abrir</span></a>
-            ) : index === 4 ? (
-              <a className="nav-entry" href="/arquivos" key={number}><span className="nav-number">{number}</span><span className="nav-name">{label}</span><span className="nav-status">Abrir</span></a>
-            ) : index === 5 ? (
-              <a className="nav-entry" href="/financeiro" key={number}><span className="nav-number">{number}</span><span className="nav-name">{label}</span><span className="nav-status">Abrir</span></a>
-            ) : index === 6 ? (
-              <a className="nav-entry" href="/portfolio" key={number}><span className="nav-number">{number}</span><span className="nav-name">{label}</span><span className="nav-status">Abrir</span></a>
-            ) : (
-              <div className={index === 0 ? "nav-entry selected" : "nav-entry disabled"} key={number}>
-                <span className="nav-number">{number}</span>
-                <span className="nav-name">{label}</span>
-                {index === 0 ? <VyraStar className="nav-star" /> : <span className="nav-status">{status}</span>}
-              </div>
-            )
-          ))}
+          <a className="nav-entry selected" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span><VyraStar className="nav-star" /></a>
+          <a className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span><span className="nav-status">Abrir</span></a>
+          <a className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span><span className="nav-status">Abrir</span></a>
+          <a className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span><span className="nav-status">Abrir</span></a>
+          <a className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span><span className="nav-status">Abrir</span></a>
+          <a className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span><span className="nav-status">Abrir</span></a>
+          <a className="nav-entry" href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span><span className="nav-status">Abrir</span></a>
         </nav>
         <div className="sidebar-signature">
           <VyraStar className="signature-star" />
