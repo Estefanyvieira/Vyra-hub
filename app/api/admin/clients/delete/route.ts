@@ -61,9 +61,12 @@ export async function DELETE(request: NextRequest) {
   }
   if (!client) return fail("A empresa não foi encontrada na carteira administrativa. Atualize a página e tente novamente.", 404);
 
-  const { data: profiles, error: profilesError } = await supabase
+  const { data: profiles, error: profilesError } = await userClient
     .from("profiles").select("id").eq("client_id", clientId).eq("role", "client");
-  if (profilesError) return fail("Não foi possível identificar os acessos vinculados à empresa.", 500);
+  if (profilesError) {
+    console.error("Erro ao consultar acessos vinculados à empresa:", profilesError);
+    return fail("Não foi possível consultar os acessos vinculados à empresa. Nenhum dado foi removido.", 500);
+  }
 
   // A exclusão da empresa remove em cascata os dados relacionados no banco.
   const { error: deleteClientError } = await supabase.from("clients").delete().eq("id", clientId);
