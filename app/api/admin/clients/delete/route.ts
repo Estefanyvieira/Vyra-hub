@@ -51,9 +51,15 @@ export async function DELETE(request: NextRequest) {
   const clientId = request.nextUrl.searchParams.get("clientId") || "";
   if (!uuidPattern.test(clientId)) return fail("A empresa selecionada é inválida.", 400);
 
-  const { data: client, error: clientError } = await supabase
+  // A carteira administrativa e o cadastro usam o cliente autenticado.
+  // Fazemos a identificação com a mesma sessão que carrega a lista na tela.
+  const { data: client, error: clientError } = await userClient
     .from("clients").select("id, name").eq("id", clientId).maybeSingle();
-  if (clientError || !client) return fail("A empresa não foi encontrada.", 404);
+  if (clientError) {
+    console.error("Erro ao localizar empresa para exclusão:", clientError);
+    return fail("Não foi possível consultar o cadastro da empresa. Tente novamente.", 500);
+  }
+  if (!client) return fail("A empresa não foi encontrada na carteira administrativa. Atualize a página e tente novamente.", 404);
 
   const { data: profiles, error: profilesError } = await supabase
     .from("profiles").select("id").eq("client_id", clientId).eq("role", "client");
