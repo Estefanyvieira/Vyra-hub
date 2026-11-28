@@ -31,6 +31,7 @@ export default function ClientsPage() {
   const [message, setMessage] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [deletingClientId, setDeletingClientId] = useState<string | null>(null);
   const [newClientName, setNewClientName] = useState("");
   const [newServiceSummary, setNewServiceSummary] = useState("");
   const [newWelcomeMessage, setNewWelcomeMessage] = useState("");
@@ -130,6 +131,43 @@ export default function ClientsPage() {
     }
   }
 
+  async function deleteClient(client: ClientRow) {
+    const confirmed = window.confirm(
+      `Tem certeza de que deseja excluir a empresa "${client.name}"? Essa ação é permanente e apagará o espaço, os usuários vinculados, briefings, conteúdos, arquivos e demais dados da empresa.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingClientId(client.id);
+    setMessage("");
+    try {
+      const supabase = supabaseBrowser();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sua sessão expirou. Entre novamente.");
+
+      const response = await fetch(`/api/admin/clients/delete?clientId=${encodeURIComponent(client.id)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Não foi possível excluir a empresa.");
+
+      setClients((current) => current.filter((item) => item.id !== client.id));
+      setUserCounts((current) => {
+        const next = { ...current };
+        delete next[client.id];
+        return next;
+      });
+      setMessage(result.warnings?.length
+        ? `${result.message} Atenção: ${result.warnings.join(" ")}`
+        : result.message || "Empresa excluída com sucesso.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível excluir a empresa.");
+    } finally {
+      setDeletingClientId(null);
+    }
+  }
+
   async function signOut() {
     await supabaseBrowser().auth.signOut();
     router.replace("/login");
@@ -206,16 +244,21 @@ export default function ClientsPage() {
           ) : (
             <div className="clients-list">
               {clients.map((client, index) => (
-                <Link href={`/clientes/${client.id}`} className="managed-client-card" key={client.id}>
+                <div className="managed-client-card" key={client.id}>
                   <div className="managed-client-number">{String(index + 1).padStart(2, "0")}</div>
-                  <div className="managed-client-main">
+                  <Link href={`/clientes/${client.id}`} className="managed-client-main managed-client-open">
                     <span className="feature-tag">CLIENTE VYRA</span>
                     <h3>{client.name}</h3>
                     <p>{client.service_summary || "Serviços e informações da empresa serão organizados neste espaço."}</p>
                     <div className="managed-client-meta"><span>{userCounts[client.id] ?? 0} / 6 usuários vinculados</span><span>{client.logo_url ? "Logo cadastrada" : "Logo pendente"}</span></div>
+                  </Link>
+                  <div className="managed-client-controls">
+                    <div className="managed-client-action"><span className="client-active-dot" /> <small>CADASTRADO</small></div>
+                    <button type="button" className="delete-client-button" disabled={deletingClientId === client.id} onClick={() => deleteClient(client)}>
+                      {deletingClientId === client.id ? "Excluindo..." : "Excluir empresa"}
+                    </button>
                   </div>
-                  <div className="managed-client-action"><span className="client-active-dot" /> <small>CADASTRADO</small></div>
-                </Link>
+                </div>
               ))}
             </div>
           )}
