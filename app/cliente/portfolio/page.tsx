@@ -5,7 +5,7 @@ import { supabaseBrowser } from "../../../supabase";
 
 type Service={id:string;name:string;description:string|null;introduction:string|null;specifications:string|null;category:string;price:number|null;price_label:string|null;promo_original_price:number|null;promo_price:number|null};
 type Topic={id:string;service_id?:string;title:string;description:string|null;price:number|null;price_label:string|null;promo_original_price:number|null;promo_price:number|null;display_order:number};
-type Image={id:string;storage_path:string;alt_text:string|null;url?:string;service_id?:string;service_item_id?:string;topic_id?:string};
+type Image={id:string;storage_path:string;alt_text:string|null;url?:string;service_id?:string;service_item_id?:string;topic_id?:string};\nconst isVideoPath=(path:string)=>/\\.(mp4|webm)$/i.test(path);
 
 function money(v:number){return "$"+Math.round(Number(v)).toLocaleString("pt-BR");}
 function Price({price,label,oldPrice,promo}:{price:number|null;label:string|null;oldPrice:number|null;promo:number|null}){
@@ -43,7 +43,7 @@ export default function ClientPortfolioPage(){
   }
   setLoading(false);
  })();return()=>{alive=false;};},[]);
- const renderImages=(list:Image[],name:string)=><div className="client-portfolio-mosaic">{list.filter(x=>x.url).map((im,i)=><figure className={"client-portfolio-mosaic-item mosaic-"+(i%7)} key={im.id}><img src={im.url} alt={im.alt_text||("Imagem demonstrativa de "+name)} loading="lazy"/></figure>)}</div>;
+ const renderImages=(list:Image[],name:string)=><div className="client-portfolio-mosaic">{list.filter(x=>x.url).map((im,i)=><figure className={"client-portfolio-mosaic-item mosaic-"+(i%7)} key={im.id}>{isVideoPath(im.storage_path)?<video src={im.url} controls preload="metadata" style={{width:"100%",height:"100%",objectFit:"cover"}} aria-label={"Vídeo demonstrativo de "+name}/>:<img src={im.url} alt={im.alt_text||("Imagem demonstrativa de "+name)} loading="lazy"/>}</figure>)}</div>;
  return <main className="client-module-page client-portfolio-page"><div className="client-module-content"><p className="client-module-kicker">ESTRATÉGIA · CRIATIVIDADE · POSSIBILIDADES</p><h1>Portfólio <em>VYRA.</em></h1><p className="client-module-intro">Ideias que ganham forma. Explore nossos serviços, conheça as possibilidades e descubra o que podemos criar para a sua marca.</p>
  {loading?<p className="client-module-muted">Preparando o portfólio...</p>:error?<p className="client-module-error">{error}</p>:services.length===0?<div className="client-module-empty"><span>✦</span><h2>Novas possibilidades em breve.</h2><p>Estamos preparando nossos serviços para você.</p></div>:<>
  {services.length>0&&<div className="client-portfolio-services">{services.map((s,index)=>{const opts=items.filter(t=>t.service_id===s.id);const msg=encodeURIComponent("Olá, VYRA! Tenho interesse no serviço "+s.name+". Gostaria de receber mais informações.");return <article className="client-portfolio-service" key={s.id}><header className="client-portfolio-service-head"><div><span className="client-portfolio-index">SERVIÇO {String(index+1).padStart(2,"0")}</span><h2>{s.name}<i>.</i></h2>{s.description&&<p>{s.description}</p>}</div>{(s.price!=null||s.promo_price!=null||s.price_label)&&<div className="client-portfolio-main-price"><small>INVESTIMENTO</small><Price price={s.price} label={s.price_label} oldPrice={s.promo_original_price} promo={s.promo_price}/></div>}</header>
