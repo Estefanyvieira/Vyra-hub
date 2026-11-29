@@ -902,3 +902,11 @@ button,input,textarea{font:inherit}
 .portfolio-editor .briefing-save-actions{position:static;margin-top:28px;padding-top:22px;border-top:1px solid rgba(196,155,255,.2)}
 .portfolio-editor .briefing-save-actions .button{width:100%;min-height:54px}
 @media(max-width:650px){.portfolio-editor .portfolio-subeditor{padding:16px}}
+
+/* Portfólio admin: formulário primeiro e serviços cadastrados abaixo, ambos em largura total */
+.portfolio-admin-layout{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.portfolio-admin-layout>.portfolio-editor,.portfolio-admin-layout>.portfolio-service-picker{width:100%;min-width:0}
+.portfolio-admin-layout>.portfolio-service-picker{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.portfolio-admin-layout>.portfolio-service-picker .portfolio-picker-head{grid-column:1/-1}
+.portfolio-admin-layout>.portfolio-service-picker .portfolio-picker-row{min-width:0}
+@media(max-width:600px){.portfolio-admin-layout>.portfolio-service-picker{grid-template-columns:1fr}}
