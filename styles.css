@@ -927,3 +927,36 @@ button,input,textarea{font:inherit}
 .client-portfolio-category .client-portfolio-item-grid{margin-top:0}
 .client-portfolio-topic-detail{margin-top:18px;padding-top:14px;border-top:1px solid #403047}
 .client-portfolio-topic-detail h4{margin:0 0 8px;color:#e4caff;font:600 14px 'League Spartan',sans-serif}
+
+
+/* Visão geral operacional do VYRA HUB */
+.dashboard-refresh,.dashboard-text-link{border:1px solid #49345d;background:transparent;color:#c99bff;padding:11px 14px;font:700 8px 'Montserrat',sans-serif;letter-spacing:.13em;text-decoration:none;cursor:pointer}
+.dashboard-refresh:hover,.dashboard-text-link:hover{border-color:#b36cff;background:rgba(179,108,255,.08)}
+.dashboard-refresh:disabled{opacity:.55;cursor:wait}
+.dashboard-stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dashboard-stat-card{min-width:0;min-height:150px;padding:20px 17px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-decoration:none;background:linear-gradient(145deg,#17131e,#100e15);border:1px solid #34283f;border-radius:6px;transition:border-color .2s,transform .2s}
+.dashboard-stat-card:hover,.dashboard-shortcut:hover{border-color:#9861c1;transform:translateY(-2px)}
+.dashboard-stat-card>span{font:700 8px 'Montserrat',sans-serif;letter-spacing:.13em;color:#a99bb5;line-height:1.5}
+.dashboard-stat-card strong{font:400 42px 'Anton',sans-serif;color:#fff;line-height:1}
+.dashboard-stat-card small{font:500 8px 'Montserrat',sans-serif;color:#a99fb1;line-height:1.5}
+.dashboard-stat-attention{border-color:rgba(190,139,255,.55);background:linear-gradient(145deg,#21162d,#120e18)}
+.dashboard-stat-attention strong{color:#d0a6ff}
+.dashboard-shortcuts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dashboard-shortcut{position:relative;min-height:142px;padding:22px;display:flex;gap:18px;align-items:flex-start;text-decoration:none;background:#100e15;border:1px solid #302638;border-radius:6px;transition:border-color .2s,transform .2s;overflow:hidden}
+.dashboard-shortcut-number{font:400 25px 'Anton',sans-serif;color:#806394}
+.dashboard-shortcut h3{font:700 19px 'League Spartan',sans-serif;color:#fff;margin:0 0 7px}
+.dashboard-shortcut p{font:400 10px/1.7 'Montserrat',sans-serif;color:#a99fb1;margin:0 0 13px;max-width:380px}
+.dashboard-shortcut strong{font:700 8px 'Montserrat',sans-serif;letter-spacing:.13em;color:#c99bff}
+.dashboard-shortcut-star{position:absolute;width:44px;height:44px;right:18px;top:18px;color:rgba(179,108,255,.12)}
+.dashboard-upcoming-list{border-top:1px solid #302638}
+.dashboard-upcoming-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 5px;border-bottom:1px solid #26212d}
+.dashboard-upcoming-row>div{display:grid;gap:6px;min-width:0}
+.dashboard-upcoming-row strong{font:600 12px 'Montserrat',sans-serif;color:#f5eff8;overflow-wrap:anywhere}
+.dashboard-upcoming-row small{font:500 8px 'Montserrat',sans-serif;letter-spacing:.1em;color:#a98abf;text-transform:uppercase}
+.dashboard-upcoming-row time{flex:0 0 auto;color:#c7b4d5;font:600 10px 'Montserrat',sans-serif}
+.dashboard-empty-state{padding:28px;border:1px dashed #45344f;text-align:center;color:#a99fb1;font:400 10px 'Montserrat',sans-serif}
+.dashboard-empty-state svg{width:24px;height:24px;color:#b36cff}
+.dashboard-empty-state a{color:#c99bff;text-decoration:none;font-weight:700}
+.dashboard-notice{margin:0 0 16px}
+@media(max-width:1050px){.dashboard-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard-stat-card{min-height:125px;padding:15px 13px}.dashboard-stat-card>span{font-size:7px}.dashboard-stat-card strong{font-size:34px}.dashboard-shortcuts-grid{grid-template-columns:1fr}.dashboard-shortcut{min-height:120px;padding:18px}.dashboard-refresh{font-size:7px;padding:9px}.dashboard-section-heading:has(.dashboard-refresh){align-items:flex-start;gap:12px}.dashboard-upcoming-row{align-items:flex-start}.dashboard-upcoming-row time{font-size:9px}}
