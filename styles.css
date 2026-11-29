@@ -918,3 +918,12 @@ button,input,textarea{font:inherit}
 .admin-portfolio-toolbar>span{color:#c49bff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.16em}
 .admin-portfolio-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.admin-portfolio-preview{padding:14px}.admin-portfolio-toolbar{align-items:flex-start;flex-direction:column}}
+
+/* Portfólio organizado por serviço principal e modalidades */
+.client-portfolio-category{margin:28px 0 42px}
+.client-portfolio-category-head{padding:0 0 16px;margin-bottom:18px;border-bottom:1px solid #624878}
+.client-portfolio-category-head h2{margin:0;color:#fff;font:400 clamp(30px,5vw,52px)/1 'DM Serif Display',Georgia,serif;letter-spacing:.01em}
+.client-portfolio-category-head h2 i{color:#c49bff;font-style:normal}
+.client-portfolio-category .client-portfolio-item-grid{margin-top:0}
+.client-portfolio-topic-detail{margin-top:18px;padding-top:14px;border-top:1px solid #403047}
+.client-portfolio-topic-detail h4{margin:0 0 8px;color:#e4caff;font:600 14px 'League Spartan',sans-serif}
