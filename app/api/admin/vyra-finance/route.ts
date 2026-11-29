@@ -53,14 +53,11 @@ export async function POST(request: NextRequest) {
     const amount = Number(String(body.amount ?? "").replace(",", "."));
     const launchedByName = typeof body.launchedByName === "string" ? body.launchedByName.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    const occurredAt = typeof body.occurredAt === "string" ? body.occurredAt : "";
     if (!direction || !category || category.length > 100) return fail("Selecione o tipo e a categoria do lançamento.");
     if (!description || description.length > 240) return fail("Informe uma descrição de até 240 caracteres.");
     if (!Number.isFinite(amount) || amount <= 0) return fail("Informe um valor válido maior que zero.");
     if (!launchedByName || launchedByName.length > 120) return fail("Informe o nome de quem está realizando o lançamento.");
     if (password.length < 8) return fail("Informe a senha da sua conta para confirmar o lançamento.");
-    const parsedDate = new Date(occurredAt);
-    if (!occurredAt || Number.isNaN(parsedDate.getTime())) return fail("Informe uma data e horário válidos.");
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!anonKey) return fail("A configuração de autenticação do servidor está incompleta.", 500);
     const verifier = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -68,7 +65,7 @@ export async function POST(request: NextRequest) {
     await verifier.auth.signOut();
     if (verifyError || verified.user?.id !== auth.user.id) return fail("A senha não confere com a conta conectada. O lançamento não foi salvo.", 401);
     const { data, error } = await auth.sb.from("vyra_financial_entries").insert({
-      direction, category, description, amount, occurred_at: parsedDate.toISOString(),
+      direction, category, description, amount, occurred_at: new Date().toISOString(),
       launched_by_name: launchedByName, launched_by_user_id: auth.user.id,
     }).select("*").single();
     if (error) return fail(error.message, 500);
