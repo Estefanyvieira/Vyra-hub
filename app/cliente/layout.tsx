@@ -20,17 +20,6 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
   useEffect(() => {
     let active = true;
 
-    // Mantém a identidade da empresa entre a navegação dos módulos.
-    try {
-      const cached = sessionStorage.getItem("vyra-client-brand-theme");
-      if (cached) {
-        const parsed = JSON.parse(cached) as Theme;
-        if (parsed?.companyName && parsed?.accent) setTheme(parsed);
-      }
-    } catch {
-      // Se o cache estiver inválido, a identidade será carregada novamente do banco.
-    }
-
     async function loadTheme() {
       try {
         const supabase = supabaseBrowser();
@@ -38,6 +27,18 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
         if (authError || !auth.user) {
           router.replace("/login");
           return;
+        }
+
+        // Cache isolado por usuário para preservar a marca sem misturar empresas.
+        const themeCacheKey = `vyra-client-brand-theme:${auth.user.id}`;
+        try {
+          const cached = sessionStorage.getItem(themeCacheKey);
+          if (cached) {
+            const parsed = JSON.parse(cached) as Theme;
+            if (parsed?.companyName && parsed?.accent) setTheme(parsed);
+          }
+        } catch {
+          // Se o cache estiver inválido, a identidade será carregada do banco.
         }
 
         const { data: profile, error: profileError } = await supabase
@@ -77,7 +78,7 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
           };
           setTheme(nextTheme);
           try {
-            sessionStorage.setItem("vyra-client-brand-theme", JSON.stringify(nextTheme));
+            sessionStorage.setItem(themeCacheKey, JSON.stringify(nextTheme));
           } catch {
             // O espaço continua funcionando mesmo se o navegador bloquear o armazenamento.
           }
