@@ -20,6 +20,17 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
   useEffect(() => {
     let active = true;
 
+    // Mantém a identidade da empresa entre a navegação dos módulos.
+    try {
+      const cached = sessionStorage.getItem("vyra-client-brand-theme");
+      if (cached) {
+        const parsed = JSON.parse(cached) as Theme;
+        if (parsed?.companyName && parsed?.accent) setTheme(parsed);
+      }
+    } catch {
+      // Se o cache estiver inválido, a identidade será carregada novamente do banco.
+    }
+
     async function loadTheme() {
       try {
         const supabase = supabaseBrowser();
@@ -58,11 +69,19 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
           logoUrl = data?.signedUrl ?? "";
         }
 
-        if (active) setTheme({
-          accent: company.brand_color || "#B7A0A2",
-          companyName: company.name,
-          logoUrl,
-        });
+        if (active) {
+          const nextTheme: Theme = {
+            accent: company.brand_color || "#B7A0A2",
+            companyName: company.name,
+            logoUrl,
+          };
+          setTheme(nextTheme);
+          try {
+            sessionStorage.setItem("vyra-client-brand-theme", JSON.stringify(nextTheme));
+          } catch {
+            // O espaço continua funcionando mesmo se o navegador bloquear o armazenamento.
+          }
+        }
       } catch {
         if (active) setFailed(true);
       }
