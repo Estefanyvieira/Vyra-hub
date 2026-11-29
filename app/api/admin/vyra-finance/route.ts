@@ -10,22 +10,21 @@ function serverClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 async function authorize(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/, "") || "";
+  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/, "") || "";
   if (!token) return { error: fail("Sessão não encontrada. Entre novamente.", 401) };
-  const sb = serverClient();
-  const { data, error } = await sb.auth.getUser(token);
-  if (error || !data.user) return { error: fail("Sua sessão expirou. Entre novamente.", 401) };
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!anonKey) return { error: fail("A configuração de autenticação do servidor está incompleta.", 500) };
   const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  const { data, error } = await userClient.auth.getUser(token);
+  if (error || !data.user) return { error: fail("Não foi possível validar sua sessão: " + (error?.message || "usuário não identificado") + ". Entre novamente.", 401) };
   const { data: profile, error: profileError } = await userClient
     .from("profiles").select("role,full_name").eq("id", data.user.id).maybeSingle();
   if (profileError) return { error: fail("Falha ao consultar seu próprio perfil: " + profileError.message, 500) };
   if (!profile || profile.role !== "admin") return { error: fail("Acesso negado: seu perfil não está configurado como administrador.", 403) };
-  return { sb, user: data.user, profile };
+  return { sb: serverClient(), user: data.user, profile };
 }
 
 export async function GET(request: NextRequest) {
