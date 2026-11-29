@@ -5,7 +5,8 @@ import { supabaseBrowser } from "../../../supabase";
 
 type Service={id:string;name:string;description:string|null;introduction:string|null;specifications:string|null;category:string;price:number|null;price_label:string|null;promo_original_price:number|null;promo_price:number|null};
 type Topic={id:string;service_id?:string;title:string;description:string|null;price:number|null;price_label:string|null;promo_original_price:number|null;promo_price:number|null;display_order:number};
-type Image={id:string;storage_path:string;alt_text:string|null;url?:string;service_id?:string;service_item_id?:string;topic_id?:string};\nconst isVideoPath=(path:string)=>/\\.(mp4|webm)$/i.test(path);
+type Image={id:string;storage_path:string;alt_text:string|null;url?:string;service_id?:string;service_item_id?:string;topic_id?:string};
+const isVideoPath=(path:string)=>/\.(mp4|webm)$/i.test(path);
 
 function money(v:number){return "$"+Math.round(Number(v)).toLocaleString("pt-BR");}
 function Price({price,label,oldPrice,promo}:{price:number|null;label:string|null;oldPrice:number|null;promo:number|null}){
