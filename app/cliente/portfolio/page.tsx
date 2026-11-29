@@ -27,8 +27,21 @@ export default function ClientPortfolioPage(){
   const {data:nestedImages,error:nie}=nestedIds.length?await sb.from("service_item_gallery").select("*").in("service_item_id",nestedIds).order("display_order"):{data:[],error:null};
   const {data:mainImages,error:mie}=ids.length?await sb.from("service_gallery").select("*").in("service_id",ids).order("display_order"):{data:[],error:null};
   if(nie||mie){if(alive){setError("Não foi possível carregar as imagens demonstrativas.");setLoading(false);}return;}
-  const signed=await Promise.all([...(nestedImages||[]),...(mainImages||[])].map(async(im:any)=>{const {data}=await sb.storage.from("service-portfolio").createSignedUrl(im.storage_path,3600);return {...im,url:data?.signedUrl};}));
-  if(!alive)return;setServices(serviceList);setItems((itemRows||[]) as Topic[]);setImages(signed);setLoading(false);
+  const allImages=[...(nestedImages||[]),...(mainImages||[])];
+  const signedResults=await Promise.all(allImages.map(async(im:any)=>{
+   const {data,error}=await sb.storage.from("service-portfolio").createSignedUrl(im.storage_path,3600);
+   if(error){console.error("[VYRA PORTFÓLIO] Falha ao gerar URL da imagem:",{path:im.storage_path,error});return {...im,url:undefined,imageError:error.message};}
+   return {...im,url:data?.signedUrl,imageError:undefined};
+  }));
+  const failedImages=signedResults.filter((im:any)=>!im.url);
+  if(!alive)return;
+  setServices(serviceList);setItems((itemRows||[]) as Topic[]);setImages(signedResults);
+  if(allImages.length===0){
+   console.warn("[VYRA PORTFÓLIO] Nenhum registro de imagem encontrado.",{serviceIds:ids,itemIds:nestedIds});
+  }else if(failedImages.length>0){
+   setError("Encontramos "+failedImages.length+" foto(s), mas o Supabase não liberou a visualização. Abra o console do navegador para conferir o erro.");
+  }
+  setLoading(false);
  })();return()=>{alive=false;};},[]);
  const renderImages=(list:Image[],name:string)=><div className="client-portfolio-mosaic">{list.filter(x=>x.url).map((im,i)=><figure className={"client-portfolio-mosaic-item mosaic-"+(i%7)} key={im.id}><img src={im.url} alt={im.alt_text||("Imagem demonstrativa de "+name)} loading="lazy"/></figure>)}</div>;
  return <main className="client-module-page client-portfolio-page"><div className="client-module-content"><p className="client-module-kicker">ESTRATÉGIA · CRIATIVIDADE · POSSIBILIDADES</p><h1>Portfólio <em>VYRA.</em></h1><p className="client-module-intro">Ideias que ganham forma. Explore nossos serviços, conheça as possibilidades e descubra o que podemos criar para a sua marca.</p>
