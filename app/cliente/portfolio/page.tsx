@@ -5,7 +5,7 @@ import { supabaseBrowser } from "../../../supabase";
 
 type Service={id:string;name:string;description:string|null;introduction:string|null;specifications:string|null;category:string;price:number|null;price_label:string|null;promo_original_price:number|null;promo_price:number|null};
 type Topic={id:string;service_id?:string;title:string;description:string|null;price:number|null;price_label:string|null;promo_original_price:number|null;promo_price:number|null;display_order:number};
-type Image={id:string;storage_path:string;alt_text:string|null;url?:string;service_item_id?:string;topic_id?:string};
+type Image={id:string;storage_path:string;alt_text:string|null;url?:string;service_id?:string;service_item_id?:string;topic_id?:string};
 
 function money(v:number){return "$"+Math.round(Number(v)).toLocaleString("pt-BR");}
 function Price({price,label,oldPrice,promo}:{price:number|null;label:string|null;oldPrice:number|null;promo:number|null}){
@@ -25,8 +25,9 @@ export default function ClientPortfolioPage(){
   if(ie){if(alive){setError("Não foi possível carregar todos os detalhes do portfólio.");setLoading(false);}return;}
   const nestedIds=(itemRows||[]).map((t:any)=>t.id);
   const {data:nestedImages,error:nie}=nestedIds.length?await sb.from("service_item_gallery").select("*").in("service_item_id",nestedIds).order("display_order"):{data:[],error:null};
-  if(nie){if(alive){setError("Não foi possível carregar as imagens demonstrativas.");setLoading(false);}return;}
-  const signed=await Promise.all((nestedImages||[]).map(async(im:any)=>{const {data}=await sb.storage.from("service-portfolio").createSignedUrl(im.storage_path,3600);return {...im,url:data?.signedUrl};}));
+  const {data:mainImages,error:mie}=ids.length?await sb.from("service_gallery").select("*").in("service_id",ids).order("display_order"):{data:[],error:null};
+  if(nie||mie){if(alive){setError("Não foi possível carregar as imagens demonstrativas.");setLoading(false);}return;}
+  const signed=await Promise.all([...(nestedImages||[]),...(mainImages||[])].map(async(im:any)=>{const {data}=await sb.storage.from("service-portfolio").createSignedUrl(im.storage_path,3600);return {...im,url:data?.signedUrl};}));
   if(!alive)return;setServices(serviceList);setItems((itemRows||[]) as Topic[]);setImages(signed);setLoading(false);
  })();return()=>{alive=false;};},[]);
  const renderImages=(list:Image[],name:string)=><div className="client-portfolio-mosaic">{list.filter(x=>x.url).map((im,i)=><figure className={"client-portfolio-mosaic-item mosaic-"+(i%7)} key={im.id}><img src={im.url} alt={im.alt_text||("Imagem demonstrativa de "+name)} loading="lazy"/></figure>)}</div>;
@@ -34,6 +35,7 @@ export default function ClientPortfolioPage(){
  {loading?<p className="client-module-muted">Preparando o portfólio...</p>:error?<p className="client-module-error">{error}</p>:services.length===0?<div className="client-module-empty"><span>✦</span><h2>Novas possibilidades em breve.</h2><p>Estamos preparando nossos serviços para você.</p></div>:<>
  {services.length>0&&<div className="client-portfolio-services">{services.map((s,index)=>{const opts=items.filter(t=>t.service_id===s.id);const msg=encodeURIComponent("Olá, VYRA! Tenho interesse no serviço "+s.name+". Gostaria de receber mais informações.");return <article className="client-portfolio-service" key={s.id}><header className="client-portfolio-service-head"><div><span className="client-portfolio-index">SERVIÇO {String(index+1).padStart(2,"0")}</span><h2>{s.name}<i>.</i></h2>{s.description&&<p>{s.description}</p>}</div>{(s.price!=null||s.promo_price!=null||s.price_label)&&<div className="client-portfolio-main-price"><small>INVESTIMENTO</small><Price price={s.price} label={s.price_label} oldPrice={s.promo_original_price} promo={s.promo_price}/></div>}</header>
  {s.introduction&&<div className="client-portfolio-introduction"><p>{s.introduction}</p></div>}
+ {images.some(im=>im.service_id===s.id)&&<section className="client-portfolio-items">{renderImages(images.filter(im=>im.service_id===s.id),s.name)}</section>}
  {opts.length>0&&<section className="client-portfolio-items"><div className="client-portfolio-item-grid">{opts.map(t=>{const pics=images.filter(im=>im.service_item_id===t.id);return <article className="client-portfolio-item" key={t.id}><h3>{t.title}</h3>{t.description&&<p>{t.description}</p>}<Price price={t.price} label={t.price_label} oldPrice={t.promo_original_price} promo={t.promo_price}/>{pics.length>0&&renderImages(pics,t.title)}</article>;})}</div></section>}
  {s.specifications&&<section className="client-portfolio-specs"><p>{s.specifications}</p></section>}
  <div className="client-portfolio-service-footer"><span>VAMOS TIRAR SUA IDEIA DO PAPEL?</span><a className="client-service-cta" href={"https://wa.me/5541999927975?text="+msg} target="_blank" rel="noreferrer">TENHO INTERESSE <b>↗</b></a></div></article>;})}</div>}
