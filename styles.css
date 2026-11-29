@@ -960,3 +960,31 @@ button,input,textarea{font:inherit}
 .dashboard-notice{margin:0 0 16px}
 @media(max-width:1050px){.dashboard-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard-stat-card{min-height:125px;padding:15px 13px}.dashboard-stat-card>span{font-size:7px}.dashboard-stat-card strong{font-size:34px}.dashboard-shortcuts-grid{grid-template-columns:1fr}.dashboard-shortcut{min-height:120px;padding:18px}.dashboard-refresh{font-size:7px;padding:9px}.dashboard-section-heading:has(.dashboard-refresh){align-items:flex-start;gap:12px}.dashboard-upcoming-row{align-items:flex-start}.dashboard-upcoming-row time{font-size:9px}}
+
+/* Módulo 08 — extrato financeiro interno VYRA */
+.vyra-ledger-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 34px}
+.vyra-ledger-summary article{padding:22px;background:linear-gradient(145deg,#17131e,#100e15);border:1px solid #34283f;border-radius:6px;display:grid;gap:12px}
+.vyra-ledger-summary span{font:700 8px 'Montserrat',sans-serif;letter-spacing:.14em;color:#a99bb5}
+.vyra-ledger-summary strong{font:400 clamp(23px,3vw,34px) 'Anton',sans-serif;color:#fff}
+.vyra-ledger-form{max-width:760px;display:grid;gap:17px}
+.vyra-ledger-direction{display:flex;gap:8px;flex-wrap:wrap}
+.vyra-ledger-direction button{padding:12px 17px;border:1px solid #493a52;background:#120f17;color:#b9a9c5;font:700 9px 'Montserrat',sans-serif;letter-spacing:.08em;cursor:pointer}
+.vyra-ledger-direction button.active{border-color:#b78be5;color:#fff;background:rgba(179,108,255,.16)}
+.vyra-ledger-audit{display:grid;gap:12px;padding:20px;border:1px solid #49345d;background:rgba(179,108,255,.045)}
+.vyra-ledger-audit .section-index{margin:0}
+.vyra-ledger-audit small{font:400 9px/1.6 'Montserrat',sans-serif;color:#a99fb1}
+.vyra-ledger-filter{max-width:240px;padding:10px;background:#15111b;border:1px solid #49345d;color:#eee;font:600 9px 'Montserrat',sans-serif}
+.vyra-ledger-table{border-top:1px solid #49345d}
+.vyra-ledger-head,.vyra-ledger-row{display:grid;grid-template-columns:150px minmax(180px,1.5fr) minmax(120px,1fr) minmax(110px,.8fr);gap:16px;align-items:center}
+.vyra-ledger-head{padding:14px 12px;color:#8e7c9d;font:700 8px 'Montserrat',sans-serif;letter-spacing:.12em}
+.vyra-ledger-row{padding:17px 12px;border-top:1px solid #2b2431;color:#c9bdcf;font:500 10px 'Montserrat',sans-serif}
+.vyra-ledger-row time{font-variant-numeric:tabular-nums;color:#c8b6d5}
+.vyra-ledger-row>div{display:grid;gap:6px;min-width:0}
+.vyra-ledger-row>div strong{color:#fff;font-size:10px;overflow-wrap:anywhere}
+.vyra-ledger-row small{color:#a98abf;font-size:8px}
+.vyra-ledger-person{overflow-wrap:anywhere}
+.vyra-ledger-row>strong{text-align:right;font-variant-numeric:tabular-nums}
+.ledger-income{color:#8ed9ad!important}.ledger-expense{color:#e5a0a8!important}
+.vyra-ledger-note{margin-top:18px;color:#94889d;font:400 9px/1.8 'Montserrat',sans-serif}
+@media(max-width:850px){.vyra-ledger-head,.vyra-ledger-row{grid-template-columns:125px minmax(150px,1fr) minmax(90px,1fr) 105px;gap:10px}}
+@media(max-width:680px){.vyra-ledger-summary{grid-template-columns:1fr;gap:8px}.vyra-ledger-summary article{padding:16px}.vyra-ledger-summary strong{font-size:28px}.vyra-ledger-head{display:none}.vyra-ledger-row{grid-template-columns:1fr auto;gap:8px;padding:16px 5px}.vyra-ledger-row time{grid-column:1}.vyra-ledger-row>div{grid-column:1}.vyra-ledger-person{grid-column:1;font-size:9px}.vyra-ledger-row>strong{grid-column:2;grid-row:1 / span 3;align-self:center}.vyra-ledger-filter{max-width:100%;width:100%}.dashboard-section-heading:has(.vyra-ledger-filter){align-items:stretch;flex-direction:column}}
