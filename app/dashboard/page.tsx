@@ -93,7 +93,7 @@ export default function DashboardPage() {
     { number: "04", title: "Arquivos", description: "Envie materiais e entregas para os espaços dos clientes.", href: "/arquivos", action: "GERENCIAR ARQUIVOS" },
     { number: "05", title: "Financeiro", description: "Controle pacotes, cobranças e pagamentos.", href: "/financeiro", action: "ABRIR FINANCEIRO" },
     { number: "06", title: "Portfólio VYRA", description: "Edite serviços, modalidades, valores e mídias.", href: "/portfolio", action: "EDITAR PORTFÓLIO" },
-    { number: "07", title: "Financeiro VYRA", description: "Acompanhe entradas, gastos, responsáveis e saldo da agência.", href: "/financeiro-vyra", action: "ABRIR EXTRATO VYRA" },
+    { number: "08", title: "Financeiro VYRA", description: "Acompanhe entradas, gastos, responsáveis e saldo da agência.", href: "/financeiro-vyra", action: "ABRIR EXTRATO VYRA" },
   ];
 
   return (
