@@ -193,6 +193,7 @@ export default function ClientsPage() {
           <Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link>
           <Link className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span></Link>
           <Link className="nav-entry" href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span></Link>
+          <Link className="nav-entry" href="/financeiro-vyra"><span className="nav-number">08</span><span className="nav-name">Financeiro VYRA</span></Link>
         </nav>
         <div className="sidebar-signature"><VyraStar className="signature-star" /><span>MENOS DO MESMO.<br />MAIS IMPACTO.</span></div>
       </aside>
