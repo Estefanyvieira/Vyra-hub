@@ -15,10 +15,16 @@ async function authorize(request: NextRequest) {
   const sb = serverClient();
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data.user) return { error: fail("Sua sessão expirou. Entre novamente.", 401) };
-  const { data: profile, error: profileError } = await sb
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!anonKey) return { error: fail("A configuração de autenticação do servidor está incompleta.", 500) };
+  const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: profile, error: profileError } = await userClient
     .from("profiles").select("role,full_name").eq("id", data.user.id).maybeSingle();
-  if (profileError) return { error: fail("Falha ao consultar o perfil: " + profileError.message, 500) };
-  if (!profile || profile.role !== "admin") return { error: fail("Acesso negado: o perfil autenticado não possui role admin.", 403) };
+  if (profileError) return { error: fail("Falha ao consultar seu próprio perfil: " + profileError.message, 500) };
+  if (!profile || profile.role !== "admin") return { error: fail("Acesso negado: seu perfil não está configurado como administrador.", 403) };
   return { sb, user: data.user, profile };
 }
 
