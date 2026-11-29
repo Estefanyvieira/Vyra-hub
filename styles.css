@@ -910,3 +910,11 @@ button,input,textarea{font:inherit}
 .portfolio-admin-layout>.portfolio-service-picker .portfolio-picker-head{grid-column:1/-1}
 .portfolio-admin-layout>.portfolio-service-picker .portfolio-picker-row{min-width:0}
 @media(max-width:600px){.portfolio-admin-layout>.portfolio-service-picker{grid-template-columns:1fr}}
+
+
+/* Portfólio administrativo: mesma apresentação do cliente com controles de edição */
+.admin-portfolio-preview{margin:20px 0 50px;padding:clamp(18px,3vw,34px);border:1px solid rgba(196,155,255,.16);border-radius:12px;background:radial-gradient(ellipse at 85% 0%,#261831 0%,#100d12 42%,#0b090b 100%)}
+.admin-portfolio-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:25px 0 12px;padding:14px 0;border-top:1px solid #403047;border-bottom:1px solid #403047}
+.admin-portfolio-toolbar>span{color:#c49bff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.16em}
+.admin-portfolio-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.admin-portfolio-preview{padding:14px}.admin-portfolio-toolbar{align-items:flex-start;flex-direction:column}}
