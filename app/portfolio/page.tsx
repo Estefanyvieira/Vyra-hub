@@ -72,6 +72,5 @@ export default function AdminPortfolioPage() {
  )}
  <section className="portfolio-service-picker"><div className="portfolio-picker-head"><span className="section-index">SERVIÇOS CADASTRADOS</span><button type="button" className="briefing-secondary" onClick={()=>{clearEditor();setMessage("");}}>+ NOVO SERVIÇO</button></div>{services.map(s=><div className={"portfolio-picker-row "+(selectedId===s.id?"active":"")} key={s.id}><button type="button" onClick={()=>selectService(s.id)}><strong>{s.name}</strong><small>{s.active&&s.is_portfolio_visible?"PUBLICADO":"RASCUNHO / OCULTO"}</small></button><button className="portfolio-delete" type="button" onClick={()=>deleteService(s)}>×</button></div>)}{!services.length&&<p className="briefing-empty">Nenhum serviço cadastrado.</p>}</section>
  </div>
- </div>
  <footer className="dashboard-footer"><span>VYRA MÍDIA © 2026</span><span>MENOS DO MESMO. <b>MAIS IMPACTO.</b></span></footer></div></section></main>;
 }
