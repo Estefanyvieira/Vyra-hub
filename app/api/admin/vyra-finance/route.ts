@@ -15,8 +15,18 @@ async function authorize(request: NextRequest) {
   const sb = serverClient();
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data.user) return { error: fail("Sua sessão expirou. Entre novamente.", 401) };
-  const { data: profile } = await sb.from("profiles").select("role,full_name").eq("id", data.user.id).maybeSingle();
-  if (profile?.role !== "admin") return { error: fail("Apenas a administração da VYRA pode acessar este módulo.", 403) };
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!anonKey) return { error: fail("A configuração de autenticação do servidor está incompleta.", 500) };
+  // Consulta o perfil usando o token da própria sessão, respeitando a política
+  // de leitura do perfil do usuário (id = auth.uid()).
+  const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: profile, error: profileError } = await userClient
+    .from("profiles").select("role,full_name").eq("id", data.user.id).maybeSingle();
+  if (profileError) return { error: fail("Não foi possível validar seu perfil de acesso: " + profileError.message, 500) };
+  if (profile?.role !== "admin") return { error: fail("O perfil conectado não está identificado como administrador da VYRA. Confira o cadastro em profiles.", 403) };
   return { sb, user: data.user, profile };
 }
 
