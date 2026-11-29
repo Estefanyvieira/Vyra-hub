@@ -5,254 +5,87 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "../../supabase";
 
-type Service = { id: string; name: string; description: string | null; introduction: string | null; specifications: string | null; category: string; price: number | null; price_label: string | null; is_portfolio_visible: boolean; active: boolean; display_order: number };
-type ServiceItem = { id?: string; title: string; description: string; price: string; price_label: string };
-type GalleryImage = { id: string; storage_path: string; alt_text: string | null; display_order: number; url?: string };
+type Service = { id:string; name:string; description:string|null; introduction:string|null; specifications:string|null; category:string; price:number|null; price_label:string|null; promo_original_price:number|null; promo_price:number|null; is_portfolio_visible:boolean; active:boolean; display_order:number };
+type Topic = { id?:string; title:string; description:string; price:string; price_label:string; promo_original_price:string; promo_price:string; files:File[]; savedImages:{id:string;storage_path:string;url?:string}[] };
+type GlobalTopic = { id:string; title:string; description:string|null; price:number|null; price_label:string|null; promo_original_price:number|null; promo_price:number|null };
 
-const emptyItem = (): ServiceItem => ({ title: "", description: "", price: "", price_label: "" });
+const emptyTopic = ():Topic => ({title:"",description:"",price:"",price_label:"",promo_original_price:"",promo_price:"",files:[],savedImages:[]});
+const money = (v:string) => v.trim() ? Number(v.replace(",", ".")) : null;
 
 export default function AdminPortfolioPage() {
-  const router = useRouter();
-  const [services, setServices] = useState<Service[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [items, setItems] = useState<ServiceItem[]>([]);
-  const [gallery, setGallery] = useState<GalleryImage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("Serviço");
-  const [description, setDescription] = useState("");
-  const [introduction, setIntroduction] = useState("");
-  const [specifications, setSpecifications] = useState("");
-  const [price, setPrice] = useState("");
-  const [priceLabel, setPriceLabel] = useState("");
-  const [visible, setVisible] = useState(true);
-  const [active, setActive] = useState(true);
+ const router=useRouter();
+ const [services,setServices]=useState<Service[]>([]);
+ const [globalTopics,setGlobalTopics]=useState<GlobalTopic[]>([]);
+ const [selectedId,setSelectedId]=useState<string|null>(null);
+ const [topics,setTopics]=useState<Topic[]>([]);
+ const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [message,setMessage]=useState("");
+ const [name,setName]=useState(""); const [category,setCategory]=useState("Serviço"); const [description,setDescription]=useState(""); const [introduction,setIntroduction]=useState(""); const [specifications,setSpecifications]=useState("");
+ const [price,setPrice]=useState(""); const [priceLabel,setPriceLabel]=useState(""); const [promoOriginal,setPromoOriginal]=useState(""); const [promoPrice,setPromoPrice]=useState("");
+ const [visible,setVisible]=useState(true); const [active,setActive]=useState(true);
+ const [newGlobal,setNewGlobal]=useState({title:"",description:"",price:"",price_label:"",promo_original_price:"",promo_price:""});
+ const [globalFiles,setGlobalFiles]=useState<File[]>([]);
 
-  async function loadServices(keepId?: string | null) {
-    const sb = supabaseBrowser();
-    const { data, error } = await sb.from("services").select("*").order("display_order").order("created_at", { ascending: false });
-    if (error) throw error;
-    const list = (data ?? []) as Service[];
-    setServices(list);
-    const nextId = keepId && list.some(s => s.id === keepId) ? keepId : selectedId && list.some(s => s.id === selectedId) ? selectedId : null;
-    if (nextId) await selectService(nextId);
-    else clearEditor();
-  }
-
-  async function selectService(id: string) {
-    const sb = supabaseBrowser();
-    const service = services.find(s => s.id === id);
-    setSelectedId(id);
-    if (service) {
-      setName(service.name); setCategory(service.category || "Serviço"); setDescription(service.description || "");
-      setIntroduction(service.introduction || ""); setSpecifications(service.specifications || "");
-      setPrice(service.price === null ? "" : String(service.price)); setPriceLabel(service.price_label || "");
-      setVisible(service.is_portfolio_visible); setActive(service.active);
-    }
-    const [{ data: itemRows, error: itemError }, { data: imageRows, error: imageError }] = await Promise.all([
-      sb.from("service_items").select("*").eq("service_id", id).order("display_order"),
-      sb.from("service_gallery").select("*").eq("service_id", id).order("display_order"),
-    ]);
-    if (itemError || imageError) { setMessage((itemError || imageError)?.message || "Não foi possível abrir o serviço."); return; }
-    setItems((itemRows || []).map((x: any) => ({ id: x.id, title: x.title, description: x.description || "", price: x.price === null ? "" : String(x.price), price_label: x.price_label || "" })));
-    const images = await Promise.all((imageRows || []).map(async (x: any) => {
-      const { data } = await sb.storage.from("service-portfolio").createSignedUrl(x.storage_path, 3600);
-      return { ...x, url: data?.signedUrl };
-    }));
-    setGallery(images);
-  }
-
-  function clearEditor() {
-    setSelectedId(null); setName(""); setCategory("Serviço"); setDescription(""); setIntroduction(""); setSpecifications("");
-    setPrice(""); setPriceLabel(""); setVisible(true); setActive(true); setItems([]); setGallery([]);
-  }
-
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const sb = supabaseBrowser();
-        const { data: auth } = await sb.auth.getUser();
-        if (!auth.user) { router.replace("/login"); return; }
-        const { data: profile } = await sb.from("profiles").select("role").eq("id", auth.user.id).single();
-        if (profile?.role !== "admin") { router.replace(profile?.role === "client" ? "/cliente" : "/login"); return; }
-        const { data, error } = await sb.from("services").select("*").order("display_order").order("created_at", { ascending: false });
-        if (error) throw error;
-        if (mounted) setServices((data || []) as Service[]);
-      } catch (e) { if (mounted) setMessage(e instanceof Error ? e.message : "Não foi possível carregar os serviços."); }
-      finally { if (mounted) setLoading(false); }
-    })();
-    return () => { mounted = false; };
-  }, [router]);
-
-  async function saveService(event: FormEvent) {
-    event.preventDefault(); setSaving(true); setMessage("");
-    try {
-      const sb = supabaseBrowser();
-      const payload = {
-        name: name.trim(), category: category.trim() || "Serviço", description: description.trim() || null,
-        introduction: introduction.trim() || null, specifications: specifications.trim() || null,
-        price: price.trim() ? Number(price.replace(",", ".")) : null, price_label: priceLabel.trim() || null,
-        is_portfolio_visible: visible, active, updated_at: new Date().toISOString(),
-      };
-      if (payload.price !== null && (!Number.isFinite(payload.price) || payload.price < 0)) throw new Error("Informe um preço válido.");
-      const result = selectedId
-        ? await sb.from("services").update(payload).eq("id", selectedId).select("id").single()
-        : await sb.from("services").insert(payload).select("id").single();
-      if (result.error) throw result.error;
-      const id = result.data.id as string;
-      if (items.length || selectedId) {
-        const { error: deleteError } = await sb.from("service_items").delete().eq("service_id", id);
-        if (deleteError) throw deleteError;
-        const validItems = items.filter(x => x.title.trim()).map((x, index) => ({
-          service_id: id, title: x.title.trim(), description: x.description.trim() || null,
-          price: x.price.trim() ? Number(x.price.replace(",", ".")) : null,
-          price_label: x.price_label.trim() || null, display_order: index,
-        }));
-        if (validItems.length) {
-          const { error: insertError } = await sb.from("service_items").insert(validItems);
-          if (insertError) throw insertError;
-        }
-      }
-      const { data, error } = await sb.from("services").select("*").order("display_order").order("created_at", { ascending: false });
-      if (error) throw error;
-      setServices((data || []) as Service[]);
-      setSelectedId(id);
-      const saved = (data || []).find((s: Service) => s.id === id) as Service | undefined;
-      if (saved) {
-        setName(saved.name); setCategory(saved.category); setDescription(saved.description || ""); setIntroduction(saved.introduction || "");
-        setSpecifications(saved.specifications || ""); setPrice(saved.price === null ? "" : String(saved.price)); setPriceLabel(saved.price_label || "");
-        setVisible(saved.is_portfolio_visible); setActive(saved.active);
-      }
-      setMessage("Serviço salvo! Agora você pode adicionar imagens à galeria.");
-      await selectService(id);
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Não foi possível salvar o serviço."); }
-    finally { setSaving(false); }
-  }
-
-  async function uploadImages(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget;
-    const files = Array.from(input.files || []);
-    if (!files.length) return;
-    if (!selectedId) {
-      setMessage("Salve e selecione um serviço antes de adicionar imagens.");
-      input.value = "";
-      return;
-    }
-    setUploading(true);
-    setMessage(files.length === 1 ? "Preparando " + files[0].name + "..." : "Preparando " + files.length + " imagens...");
-    try {
-      const sb = supabaseBrowser();
-      let uploaded = 0;
-      for (const file of files) {
-        const extension = file.name.split(".").pop()?.toLowerCase() || "";
-        const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
-        const contentType = file.type || mimeByExtension[extension];
-        if (!contentType || !["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-          throw new Error("O arquivo " + file.name + " não é JPG, PNG ou WEBP. Escolha uma imagem nesses formatos.");
-        }
-        if (file.size > 15 * 1024 * 1024) throw new Error("A imagem " + file.name + " ultrapassa o limite de 15 MB.");
-        const ext = contentType === "image/jpeg" ? "jpg" : contentType.split("/")[1];
-        const path = selectedId + "/" + crypto.randomUUID() + "." + ext;
-        setMessage("Enviando " + file.name + "...");
-        const { error: uploadError } = await sb.storage.from("service-portfolio").upload(path, file, { contentType, upsert: false });
-        if (uploadError) throw new Error("Falha ao enviar " + file.name + ": " + uploadError.message);
-        const { error: rowError } = await sb.from("service_gallery").insert({ service_id: selectedId, storage_path: path, alt_text: file.name, display_order: gallery.length + uploaded });
-        if (rowError) {
-          await sb.storage.from("service-portfolio").remove([path]);
-          throw new Error("A imagem foi enviada, mas não pôde ser adicionada à galeria: " + rowError.message);
-        }
-        uploaded++;
-      }
-      await selectService(selectedId);
-      setMessage(uploaded === 1 ? "Imagem adicionada à galeria com sucesso." : uploaded + " imagens adicionadas à galeria com sucesso.");
-    } catch (e) {
-      console.error("Erro ao adicionar imagens ao portfólio:", e);
-      setMessage(e instanceof Error ? e.message : "Não foi possível enviar as imagens. Tente novamente.");
-    } finally {
-      input.value = "";
-      setUploading(false);
-    }
-  }
-
-  async function deleteImage(image: GalleryImage) {
-    if (!window.confirm("Deseja excluir esta imagem do portfólio?")) return;
-    const sb = supabaseBrowser();
-    const { error } = await sb.from("service_gallery").delete().eq("id", image.id);
-    if (error) { setMessage(error.message); return; }
-    await sb.storage.from("service-portfolio").remove([image.storage_path]);
-    setGallery(current => current.filter(x => x.id !== image.id));
-    setMessage("Imagem removida.");
-  }
-
-  async function deleteService(service: Service) {
-    if (!window.confirm('Excluir o serviço "' + service.name + '" e todas as suas modalidades e imagens? Esta ação não pode ser desfeita.')) return;
-    const sb = supabaseBrowser();
-    const { data: images } = await sb.from("service_gallery").select("storage_path").eq("service_id", service.id);
-    const { error } = await sb.from("services").delete().eq("id", service.id);
-    if (error) { setMessage(error.message); return; }
-    if (images?.length) await sb.storage.from("service-portfolio").remove(images.map(x => x.storage_path));
-    const remaining = services.filter(s => s.id !== service.id);
-    setServices(remaining);
-    if (selectedId === service.id) clearEditor();
-    setMessage("Serviço excluído.");
-  }
-
-  async function signOut() { await supabaseBrowser().auth.signOut(); router.replace("/login"); }
-  if (loading) return <main className="app-shell"><p className="muted">Carregando portfólio...</p></main>;
-
-  return (
-    <main className="vyra-dashboard">
-      <aside className="vyra-sidebar">
-        <Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span></Link><p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule" /><p className="sidebar-label">ESPAÇO DE TRABALHO</p>
-        <nav className="dashboard-nav" aria-label="Navegação administrativa">
-          <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
-          <Link className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-          <Link className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></Link>
-          <Link className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span></Link>
-          <Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link>
-          <Link className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span></Link>
-          <Link className="nav-entry selected" href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span><svg className="nav-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 24.8 15.2 38.5 20 24.8 24.8 20 38.5 15.2 24.8 1.5 20 15.2 15.2 20 1.5Z" fill="currentColor" /></svg></Link>
-        </nav>
-      </aside>
-      <section className="dashboard-main"><header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> PORTFÓLIO</div><button className="dashboard-logout" onClick={signOut}>Sair da conta ↗</button></header>
-        <div className="dashboard-content">
-          <div className="dashboard-overline">✦ CATÁLOGO DE SERVIÇOS · 07 / 07</div>
-          <div className="clients-page-heading"><div><p className="hero-pretitle">CADA SERVIÇO, UMA EXPERIÊNCIA.</p><h1>Portfólio<br /><em>de serviços.</em></h1><p className="hero-description">Monte apresentações completas para cada serviço: modalidades, especificações, valores e galerias de demonstração. Tudo o que você editar aqui será exibido aos clientes quando publicado.</p></div></div>
-          {message && <p className="success-message user-feedback">{message}</p>}
-          <div className="portfolio-admin-layout">
-            <aside className="portfolio-service-picker">
-              <div className="portfolio-picker-head"><span className="section-index">SERVIÇOS</span><button type="button" className="briefing-secondary" onClick={() => { clearEditor(); setMessage(""); }}>+ NOVO</button></div>
-              {services.map(service => <div className={"portfolio-picker-row " + (selectedId === service.id ? "active" : "")} key={service.id}><button type="button" onClick={() => selectService(service.id)}><strong>{service.name}</strong><small>{service.is_portfolio_visible && service.active ? "PUBLICADO" : "RASCUNHO / OCULTO"}</small></button><button type="button" className="portfolio-delete" onClick={() => deleteService(service)} aria-label={"Excluir " + service.name}>×</button></div>)}
-              {!services.length && <p className="briefing-empty">Nenhum serviço cadastrado.</p>}
-            </aside>
-            <div className="portfolio-editor">
-              <form onSubmit={saveService}>
-                <div className="briefing-editor-top"><label>Nome do serviço<input required value={name} onChange={e => setName(e.target.value)} placeholder="Ex.: Sessão de fotos" /></label><label>Categoria<input value={category} onChange={e => setCategory(e.target.value)} placeholder="Ex.: Fotografia" /></label></div>
-                <label>Resumo do serviço<textarea rows={2} value={description} onChange={e => setDescription(e.target.value)} placeholder="Uma apresentação curta que aparece no catálogo." /></label>
-                <label>Apresentação completa<textarea rows={5} value={introduction} onChange={e => setIntroduction(e.target.value)} placeholder="Conte como funciona o serviço, para quem é e o que o torna especial." /></label>
-                <label>Especificações e informações<textarea rows={5} value={specifications} onChange={e => setSpecifications(e.target.value)} placeholder="Descreva etapas, equipamentos, funcionalidades, prazos, formatos ou condições." /></label>
-                <div className="briefing-editor-top"><label>Preço geral (opcional)<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} placeholder="Ex.: 350,00" /></label><label>Texto do preço<input value={priceLabel} onChange={e => setPriceLabel(e.target.value)} placeholder="Ex.: A partir de / Consulte orçamento" /></label></div>
-                <div className="portfolio-editor-options"><label><input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)} /> Exibir para clientes</label><label><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Serviço ativo</label></div>
-                <div className="briefing-save-actions"><button className="button" disabled={saving}>{saving ? "Salvando..." : selectedId ? "Salvar serviço e modalidades" : "Criar serviço"}</button></div>
-              </form>
-              <section className="portfolio-subeditor">
-                <div className="briefing-videos-head"><div><p className="section-index">MODALIDADES / TÓPICOS</p><h2>O que você oferece?</h2></div><button type="button" className="briefing-secondary" onClick={() => setItems(current => [...current, emptyItem()])}>+ ADICIONAR TÓPICO</button></div>
-                {items.map((item, index) => <article className="portfolio-item-editor" key={item.id || "new-" + index}><div className="portfolio-item-head"><strong>ITEM {String(index + 1).padStart(2, "0")}</strong><button type="button" className="briefing-danger" onClick={() => setItems(current => current.filter((_, i) => i !== index))}>REMOVER</button></div><label>Nome do tópico<input value={item.title} onChange={e => setItems(current => current.map((x, i) => i === index ? { ...x, title: e.target.value } : x))} placeholder="Ex.: Ensaio individual" /></label><label>Descrição<textarea rows={2} value={item.description} onChange={e => setItems(current => current.map((x, i) => i === index ? { ...x, description: e.target.value } : x))} placeholder="O que está incluído nesta modalidade?" /></label><div className="briefing-editor-top"><label>Valor<input inputMode="decimal" value={item.price} onChange={e => setItems(current => current.map((x, i) => i === index ? { ...x, price: e.target.value } : x))} placeholder="Ex.: 250,00" /></label><label>Texto do valor<input value={item.price_label} onChange={e => setItems(current => current.map((x, i) => i === index ? { ...x, price_label: e.target.value } : x))} placeholder="Ex.: Sob consulta" /></label></div></article>)}
-                {!items.length && <p className="briefing-empty">Nenhum tópico adicionado. Você pode criar quantos quiser ou deixar esta parte vazia.</p>}
-              </section>
-              <section className="portfolio-subeditor">
-                <div className="briefing-videos-head"><div><p className="section-index">GALERIA DE DEMONSTRAÇÃO</p><h2>Imagens do serviço</h2></div></div>
-                {!selectedId ? <p className="briefing-empty">Salve o serviço primeiro para começar a enviar imagens.</p> : <><label className="portfolio-upload-control">+ ADICIONAR FOTOS À GALERIA<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={uploadImages} disabled={uploading} /></label><p className="user-form-note">JPG, PNG ou WEBP · até 15 MB por imagem · sem quantidade mínima ou limite definido no formulário.</p>{uploading && <p className="client-module-muted">Enviando imagens...</p>}<div className="portfolio-admin-gallery">{gallery.map(image => <div className="portfolio-admin-image" key={image.id}>{image.url && <img src={image.url} alt={image.alt_text || "Imagem do portfólio"} />}<button type="button" onClick={() => deleteImage(image)}>EXCLUIR</button></div>)}</div>{!gallery.length && <p className="briefing-empty">Sua galeria ainda está vazia. Adicione a primeira imagem quando quiser.</p>}</>}
-              </section>
-            </div>
-          </div>
-          <footer className="dashboard-footer"><span>VYRA MÍDIA © 2026</span><span>MENOS DO MESMO. <b>MAIS IMPACTO.</b></span></footer>
-        </div>
-      </section>
-    </main>
-  );
+ async function refreshGlobals(){
+  const sb=supabaseBrowser(); const {data,error}=await sb.from("portfolio_topics").select("*").order("display_order");
+  if(error) throw error; setGlobalTopics((data||[]) as GlobalTopic[]);
+ }
+ async function loadList(){
+  const sb=supabaseBrowser(); const {data,error}=await sb.from("services").select("*").order("display_order").order("created_at",{ascending:false});
+  if(error) throw error; setServices((data||[]) as Service[]);
+ }
+ function clearEditor(){setSelectedId(null);setName("");setCategory("Serviço");setDescription("");setIntroduction("");setSpecifications("");setPrice("");setPriceLabel("");setPromoOriginal("");setPromoPrice("");setVisible(true);setActive(true);setTopics([]);}
+ async function selectService(id:string){
+  const sb=supabaseBrowser(); const service=services.find(x=>x.id===id); if(!service)return;
+  setSelectedId(id);setName(service.name);setCategory(service.category||"Serviço");setDescription(service.description||"");setIntroduction(service.introduction||"");setSpecifications(service.specifications||"");setPrice(service.price==null?"":String(service.price));setPriceLabel(service.price_label||"");setPromoOriginal(service.promo_original_price==null?"":String(service.promo_original_price));setPromoPrice(service.promo_price==null?"":String(service.promo_price));setVisible(service.is_portfolio_visible);setActive(service.active);
+  const {data,error}=await sb.from("service_items").select("*").eq("service_id",id).order("display_order"); if(error){setMessage(error.message);return;}
+  const mapped=await Promise.all((data||[]).map(async (x:any)=>{
+   const {data:imgs}=await sb.from("service_item_gallery").select("*").eq("service_item_id",x.id).order("display_order");
+   const savedImages=await Promise.all((imgs||[]).map(async (im:any)=>{const {data:s}=await sb.storage.from("service-portfolio").createSignedUrl(im.storage_path,3600);return {...im,url:s?.signedUrl};}));
+   return {id:x.id,title:x.title,description:x.description||"",price:x.price==null?"":String(x.price),price_label:x.price_label||"",promo_original_price:x.promo_original_price==null?"":String(x.promo_original_price),promo_price:x.promo_price==null?"":String(x.promo_price),files:[],savedImages};
+  }));
+  setTopics(mapped);
+ }
+ useEffect(()=>{let alive=true;(async()=>{try{const sb=supabaseBrowser();const {data:a}=await sb.auth.getUser();if(!a.user){router.replace("/login");return;}const {data:p}=await sb.from("profiles").select("role").eq("id",a.user.id).single();if(p?.role!=="admin"){router.replace(p?.role==="client"?"/cliente":"/login");return;}await Promise.all([loadList(),refreshGlobals()]);}catch(e){if(alive)setMessage(e instanceof Error?e.message:"Não foi possível carregar o portfólio.");}finally{if(alive)setLoading(false);}})();return()=>{alive=false;};},[router]);
+ function updateTopic(i:number,patch:Partial<Topic>){setTopics(cur=>cur.map((t,n)=>n===i?{...t,...patch}:t));}
+ async function uploadTopicFiles(topicId:string,files:File[],table:"service_item_gallery"|"portfolio_topic_gallery",foreign:"service_item_id"|"topic_id"){
+  const sb=supabaseBrowser();
+  for(const file of files){const ext=file.name.split(".").pop()?.toLowerCase();const mime=file.type||({jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"} as Record<string,string>)[ext||""];if(!mime||!["image/jpeg","image/png","image/webp"].includes(mime))throw new Error("Use imagens JPG, PNG ou WEBP.");if(file.size>15*1024*1024)throw new Error("Cada imagem deve ter até 15 MB.");const path="portfolio-topics/"+crypto.randomUUID()+"."+(mime==="image/jpeg"?"jpg":mime.split("/")[1]);const {error:up}=await sb.storage.from("service-portfolio").upload(path,file,{contentType:mime});if(up)throw up;const {error:row}=await sb.from(table).insert({[foreign]:topicId,storage_path:path,alt_text:file.name});if(row){await sb.storage.from("service-portfolio").remove([path]);throw row;}}
+ }
+ async function saveGlobalTopic(e:FormEvent){
+  e.preventDefault();setSaving(true);setMessage("");try{if(!newGlobal.title.trim())throw new Error("Informe o nome do tópico.");const sb=supabaseBrowser();const payload={title:newGlobal.title.trim(),description:newGlobal.description.trim()||null,price:money(newGlobal.price),price_label:newGlobal.price_label.trim()||null,promo_original_price:money(newGlobal.promo_original_price),promo_price:money(newGlobal.promo_price),display_order:globalTopics.length};const {data,error}=await sb.from("portfolio_topics").insert(payload).select("id").single();if(error)throw error;await uploadTopicFiles(data.id,globalFiles,"portfolio_topic_gallery","topic_id");setNewGlobal({title:"",description:"",price:"",price_label:"",promo_original_price:"",promo_price:""});setGlobalFiles([]);await refreshGlobals();setMessage("Apresentação geral adicionada.");}catch(e){setMessage(e instanceof Error?e.message:"Não foi possível adicionar.");}finally{setSaving(false);}
+ }
+ async function deleteGlobal(id:string){if(!window.confirm("Excluir esta apresentação geral?"))return;const {error}=await supabaseBrowser().from("portfolio_topics").delete().eq("id",id);if(error)setMessage(error.message);else{await refreshGlobals();setMessage("Apresentação removida.");}}
+ async function saveService(e:FormEvent){
+  e.preventDefault();setSaving(true);setMessage("");try{
+   if(!name.trim())throw new Error("Informe o nome do serviço.");
+   const sb=supabaseBrowser();const payload={name:name.trim(),category:category.trim()||"Serviço",description:description.trim()||null,introduction:introduction.trim()||null,specifications:specifications.trim()||null,price:money(price),price_label:priceLabel.trim()||null,promo_original_price:money(promoOriginal),promo_price:money(promoPrice),is_portfolio_visible:visible,active,updated_at:new Date().toISOString()};
+   for(const v of [payload.price,payload.promo_original_price,payload.promo_price])if(v!==null&&(!Number.isFinite(v)||v<0))throw new Error("Confira os valores informados.");
+   const result=selectedId?await sb.from("services").update(payload).eq("id",selectedId).select("id").single():await sb.from("services").insert(payload).select("id").single();if(result.error)throw result.error;const serviceId=result.data.id as string;
+   const {data:oldItems}=await sb.from("service_items").select("id").eq("service_id",serviceId);const oldIds=(oldItems||[]).map((x:any)=>x.id);
+   if(oldIds.length){const {data:oldImgs}=await sb.from("service_item_gallery").select("storage_path").in("service_item_id",oldIds);if(oldImgs?.length)await sb.storage.from("service-portfolio").remove(oldImgs.map((x:any)=>x.storage_path));const {error:del}=await sb.from("service_items").delete().eq("service_id",serviceId);if(del)throw del;}
+   for(let i=0;i<topics.length;i++){const t=topics[i];if(!t.title.trim())continue;const row={service_id:serviceId,title:t.title.trim(),description:t.description.trim()||null,price:money(t.price),price_label:t.price_label.trim()||null,promo_original_price:money(t.promo_original_price),promo_price:money(t.promo_price),display_order:i};const {data:item,error}=await sb.from("service_items").insert(row).select("id").single();if(error)throw error;await uploadTopicFiles(item.id,t.files,"service_item_gallery","service_item_id");}
+   await loadList();setSelectedId(serviceId);const saved=await sb.from("services").select("*").eq("id",serviceId).single();if(saved.data){const s=saved.data as Service;setName(s.name);setCategory(s.category||"Serviço");setDescription(s.description||"");setIntroduction(s.introduction||"");setSpecifications(s.specifications||"");setPrice(s.price==null?"":String(s.price));setPriceLabel(s.price_label||"");setPromoOriginal(s.promo_original_price==null?"":String(s.promo_original_price));setPromoPrice(s.promo_price==null?"":String(s.promo_price));setVisible(s.is_portfolio_visible);setActive(s.active);}
+   await selectService(serviceId);setMessage("Serviço salvo com sucesso!");
+  }catch(e){setMessage(e instanceof Error?e.message:"Não foi possível salvar o serviço.");}finally{setSaving(false);}
+ }
+ async function deleteService(s:Service){if(!window.confirm('Excluir "'+s.name+'" e seus detalhes?'))return;const sb=supabaseBrowser();const {error}=await sb.from("services").delete().eq("id",s.id);if(error){setMessage(error.message);return;}setServices(cur=>cur.filter(x=>x.id!==s.id));if(selectedId===s.id)clearEditor();setMessage("Serviço excluído.");}
+ async function signOut(){await supabaseBrowser().auth.signOut();router.replace("/login");}
+ if(loading)return <main className="app-shell"><p className="muted">Carregando portfólio...</p></main>;
+ const priceFields=(t:Topic,i:number)=> <><div className="briefing-editor-top"><label>Valor normal<input inputMode="decimal" value={t.price} onChange={e=>updateTopic(i,{price:e.target.value})} placeholder="Ex.: 497,00"/></label><label>Texto do valor<input value={t.price_label} onChange={e=>updateTopic(i,{price_label:e.target.value})} placeholder="Ex.: A partir de"/></label></div><div className="briefing-editor-top"><label>De (promoção)<input inputMode="decimal" value={t.promo_original_price} onChange={e=>updateTopic(i,{promo_original_price:e.target.value})} placeholder="Ex.: 597,00"/></label><label>Por (promoção)<input inputMode="decimal" value={t.promo_price} onChange={e=>updateTopic(i,{promo_price:e.target.value})} placeholder="Ex.: 497,00"/></label></div></>;
+ return <main className="vyra-dashboard"><aside className="vyra-sidebar"><Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span></Link><p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule"/><p className="sidebar-label">ESPAÇO DE TRABALHO</p><nav className="dashboard-nav" aria-label="Navegação administrativa"><Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link><Link className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link><Link className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></Link><Link className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span></Link><Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link><Link className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span></Link><Link className="nav-entry selected" href="/portfolio"><span className="nav-number">07</span><span className="nav-name">Portfólio VYRA</span><svg className="nav-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 24.8 15.2 38.5 20 24.8 24.8 20 38.5 15.2 24.8 1.5 20 15.2 15.2 20 1.5Z" fill="currentColor"/></svg></Link></nav></aside>
+ <section className="dashboard-main"><header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> PORTFÓLIO</div><button className="dashboard-logout" onClick={signOut}>Sair da conta ↗</button></header><div className="dashboard-content"><div className="dashboard-overline">✦ CATÁLOGO DE SERVIÇOS · 07 / 07</div><div className="clients-page-heading"><div><p className="hero-pretitle">CADA SERVIÇO, UMA EXPERIÊNCIA.</p><h1>Portfólio<br/><em>de serviços.</em></h1><p className="hero-description">Organize apresentações gerais e serviços com opções, valores, promoções e imagens demonstrativas.</p></div></div>
+ {message&&<p className="success-message user-feedback">{message}</p>}
+ <div className="portfolio-admin-layout"><div className="portfolio-editor">
+ <section className="portfolio-subeditor"><div className="briefing-videos-head"><div><p className="section-index">APRESENTAÇÕES GERAIS</p><h2>Antes dos serviços</h2></div></div><p className="user-form-note">Conteúdos opcionais que aparecem no início do portfólio do cliente.</p>
+ {globalTopics.map(t=><article className="portfolio-item-editor" key={t.id}><div className="portfolio-item-head"><strong>{t.title}</strong><button type="button" className="briefing-danger" onClick={()=>deleteGlobal(t.id)}>REMOVER</button></div><p>{t.description}</p></article>)}
+ <form onSubmit={saveGlobalTopic}><label>Nome<input required value={newGlobal.title} onChange={e=>setNewGlobal({...newGlobal,title:e.target.value})} placeholder="Ex.: Sessões fotográficas"/></label><label>Descrição<textarea rows={3} value={newGlobal.description} onChange={e=>setNewGlobal({...newGlobal,description:e.target.value})}/></label><div className="briefing-editor-top"><label>Valor<input value={newGlobal.price} onChange={e=>setNewGlobal({...newGlobal,price:e.target.value})}/></label><label>Texto do valor<input value={newGlobal.price_label} onChange={e=>setNewGlobal({...newGlobal,price_label:e.target.value})}/></label></div><div className="briefing-editor-top"><label>De (promoção)<input value={newGlobal.promo_original_price} onChange={e=>setNewGlobal({...newGlobal,promo_original_price:e.target.value})}/></label><label>Por (promoção)<input value={newGlobal.promo_price} onChange={e=>setNewGlobal({...newGlobal,promo_price:e.target.value})}/></label></div><label className="portfolio-upload-control">FOTOS DE DEMONSTRAÇÃO<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={e=>setGlobalFiles(Array.from(e.target.files||[]))}/></label><button className="briefing-secondary" disabled={saving}>ADICIONAR APRESENTAÇÃO GERAL</button></form></section>
+ </div>
+ <aside className="portfolio-service-picker"><div className="portfolio-picker-head"><span className="section-index">SERVIÇOS</span><button type="button" className="briefing-secondary" onClick={()=>{clearEditor();setMessage("");}}>+ NOVO</button></div>{services.map(s=><div className={"portfolio-picker-row "+(selectedId===s.id?"active":"")} key={s.id}><button type="button" onClick={()=>selectService(s.id)}><strong>{s.name}</strong><small>{s.active&&s.is_portfolio_visible?"PUBLICADO":"RASCUNHO / OCULTO"}</small></button><button className="portfolio-delete" type="button" onClick={()=>deleteService(s)}>×</button></div>)}{!services.length&&<p className="briefing-empty">Nenhum serviço cadastrado.</p>}</aside>
+ </div>
+ <section className="portfolio-editor"><form className="portfolio-subeditor" onSubmit={saveService}><div className="briefing-videos-head"><div><p className="section-index">NOVO SERVIÇO / EDIÇÃO</p><h2>Monte a apresentação</h2></div></div><div className="briefing-editor-top"><label>Nome do serviço<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Fotografia"/></label><label>Categoria<input value={category} onChange={e=>setCategory(e.target.value)}/></label></div><label>Considerações sobre o serviço<textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Texto curto que acompanha o nome do serviço."/></label><label>Apresentação<textarea rows={4} value={introduction} onChange={e=>setIntroduction(e.target.value)} placeholder="Explique como funciona o serviço."/></label><label>Informações adicionais<textarea rows={4} value={specifications} onChange={e=>setSpecifications(e.target.value)} placeholder="Detalhes, condições, prazos ou especificações."/></label><div className="briefing-editor-top"><label>Valor geral<input value={price} onChange={e=>setPrice(e.target.value)} placeholder="Ex.: 497,00"/></label><label>Texto do valor<input value={priceLabel} onChange={e=>setPriceLabel(e.target.value)} placeholder="Ex.: A partir de"/></label></div><div className="briefing-editor-top"><label>De (promoção)<input value={promoOriginal} onChange={e=>setPromoOriginal(e.target.value)}/></label><label>Por (promoção)<input value={promoPrice} onChange={e=>setPromoPrice(e.target.value)}/></label></div><div className="portfolio-editor-options"><label><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Exibir para clientes</label><label><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/> Serviço ativo</label></div>
+ <div className="portfolio-subeditor"><div className="briefing-videos-head"><div><p className="section-index">OPÇÕES DESTE SERVIÇO</p><h2>Detalhes e valores</h2></div><button type="button" className="briefing-secondary" onClick={()=>setTopics(cur=>[...cur,emptyTopic()])}>+ ADICIONAR OPÇÃO</button></div>{topics.map((t,i)=><article className="portfolio-item-editor" key={t.id||i}><div className="portfolio-item-head"><strong>OPÇÃO {String(i+1).padStart(2,"0")}</strong><button type="button" className="briefing-danger" onClick={()=>setTopics(cur=>cur.filter((_,n)=>n!==i))}>REMOVER</button></div><label>Nome<input value={t.title} onChange={e=>updateTopic(i,{title:e.target.value})} placeholder="Ex.: Sessão individual"/></label><label>Descrição<textarea rows={3} value={t.description} onChange={e=>updateTopic(i,{description:e.target.value})}/></label>{priceFields(t,i)}<label className="portfolio-upload-control">FOTOS DESTA OPÇÃO<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={e=>updateTopic(i,{files:Array.from(e.target.files||[])})}/></label>{t.files.length>0&&<small>{t.files.length} imagem(ns) selecionada(s) para enviar ao salvar.</small>}{t.savedImages.length>0&&<div className="portfolio-admin-gallery">{t.savedImages.map(im=><div className="portfolio-admin-image" key={im.id}>{im.url&&<img src={im.url} alt="Imagem demonstrativa"/>}</div>)}</div>}</article>)}{!topics.length&&<p className="briefing-empty">Nenhuma opção adicionada. Esta parte é opcional.</p>}</div>
+ <div className="portfolio-editor-options"><label><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Visível no catálogo</label></div>
+ <div className="briefing-save-actions"><button className="button" disabled={saving}>{saving?"Salvando...":selectedId?"SALVAR ALTERAÇÕES":"CRIAR SERVIÇO"}</button></div>
+ </form></section>
+ <footer className="dashboard-footer"><span>VYRA MÍDIA © 2026</span><span>MENOS DO MESMO. <b>MAIS IMPACTO.</b></span></footer></div></section></main>;
 }
