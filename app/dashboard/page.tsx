@@ -126,20 +126,20 @@ export default function DashboardPage() {
           <div className="dashboard-section-heading"><div><p className="section-index">01 — RESUMO DA OPERAÇÃO</p><h2>VYRA em números<span>.</span></h2></div><button className="dashboard-refresh" type="button" onClick={refresh} disabled={refreshing}>{refreshing ? "ATUALIZANDO..." : "↻ ATUALIZAR DADOS"}</button></div>
           {message && <p className="notice dashboard-notice">{message}</p>}
           <div className="dashboard-stats-grid">
-            <Link className="dashboard-stat-card" href="/clientes"><span>CLIENTES</span><strong>{stats.clients}</strong><small>Empresas cadastradas ↗</small></Link>
-            <Link className="dashboard-stat-card" href="/conteudo"><span>CONTEÚDOS</span><strong>{stats.posts}</strong><small>Publicações cadastradas ↗</small></Link>
-            <Link className="dashboard-stat-card dashboard-stat-attention" href="/aprovacoes"><span>AGUARDANDO APROVAÇÃO</span><strong>{stats.pending}</strong><small>Precisam da sua atenção ↗</small></Link>
-            <Link className="dashboard-stat-card" href="/arquivos"><span>ARQUIVOS ENTREGUES</span><strong>{stats.files}</strong><small>Materiais enviados ↗</small></Link>
-            <Link className="dashboard-stat-card" href="/financeiro"><span>COBRANÇAS PENDENTES</span><strong>{stats.finance}</strong><small>Lançamentos em aberto ↗</small></Link>
+            <Link className="dashboard-stat-card" href="/clientes"><span>CLIENTES</span><strong>{stats.clients}</strong><small>Empresas cadastradas </small></Link>
+            <Link className="dashboard-stat-card" href="/conteudo"><span>CONTEÚDOS</span><strong>{stats.posts}</strong><small>Publicações cadastradas </small></Link>
+            <Link className="dashboard-stat-card dashboard-stat-attention" href="/aprovacoes"><span>AGUARDANDO APROVAÇÃO</span><strong>{stats.pending}</strong><small>Precisam da sua atenção </small></Link>
+            <Link className="dashboard-stat-card" href="/arquivos"><span>ARQUIVOS ENTREGUES</span><strong>{stats.files}</strong><small>Materiais enviados </small></Link>
+            <Link className="dashboard-stat-card" href="/financeiro"><span>COBRANÇAS PENDENTES</span><strong>{stats.finance}</strong><small>Lançamentos em aberto </small></Link>
           </div>
 
           <div className="dashboard-section-heading"><div><p className="section-index">02 — ACESSO RÁPIDO</p><h2>O que você deseja fazer<span>?</span></h2></div></div>
           <div className="dashboard-shortcuts-grid">
-            {shortcuts.map(item => <Link className="dashboard-shortcut" href={item.href} key={item.href}><span className="dashboard-shortcut-number">{item.number}</span><div><h3>{item.title}</h3><p>{item.description}</p><strong>{item.action} ↗</strong></div><VyraStar className="dashboard-shortcut-star" /></Link>)}
+            {shortcuts.map(item => <Link className="dashboard-shortcut" href={item.href} key={item.href}><span className="dashboard-shortcut-number">{item.number}</span><div><h3>{item.title}</h3><p>{item.description}</p><strong>{item.action} </strong></div><VyraStar className="dashboard-shortcut-star" /></Link>)}
           </div>
 
-          <div className="dashboard-section-heading"><div><p className="section-index">03 — PRÓXIMOS COMPROMISSOS</p><h2>Conteúdos agendados<span>.</span></h2></div><Link className="dashboard-text-link" href="/conteudo">VER TODOS ↗</Link></div>
-          {recentPosts.length ? <div className="dashboard-upcoming-list">{recentPosts.map(post => <article className="dashboard-upcoming-row" key={post.id}><div><strong>{post.title}</strong><small>{statusName[post.status] || post.status}</small></div><time>{post.scheduled_for ? new Date(post.scheduled_for + "T12:00:00").toLocaleDateString("pt-BR") : "Sem data"}</time></article>)}</div> : <div className="dashboard-empty-state"><VyraStar /><p>Nenhum conteúdo futuro agendado no momento.</p><Link href="/conteudo">Planejar conteúdo ↗</Link></div>}
+          <div className="dashboard-section-heading"><div><p className="section-index">03 — PRÓXIMOS COMPROMISSOS</p><h2>Conteúdos agendados<span>.</span></h2></div><Link className="dashboard-text-link" href="/conteudo">VER TODOS </Link></div>
+          {recentPosts.length ? <div className="dashboard-upcoming-list">{recentPosts.map(post => <article className="dashboard-upcoming-row" key={post.id}><div><strong>{post.title}</strong><small>{statusName[post.status] || post.status}</small></div><time>{post.scheduled_for ? new Date(post.scheduled_for + "T12:00:00").toLocaleDateString("pt-BR") : "Sem data"}</time></article>)}</div> : <div className="dashboard-empty-state"><VyraStar /><p>Nenhum conteúdo futuro agendado no momento.</p><Link href="/conteudo">Planejar conteúdo </Link></div>}
 
           <footer className="dashboard-footer"><span>VYRA MÍDIA © 2026</span><span>MENOS DO MESMO. <b>MAIS IMPACTO.</b></span></footer>
         </div>
