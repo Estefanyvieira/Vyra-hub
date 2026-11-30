@@ -10,7 +10,7 @@ function serverClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 async function authorize(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/, "") || "";
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
   if (!token) return { error: fail("Sessão não encontrada. Entre novamente.", 401) };
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!anonKey) return { error: fail("A configuração de autenticação do servidor está incompleta.", 500) };
