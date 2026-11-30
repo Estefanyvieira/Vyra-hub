@@ -211,42 +211,42 @@ export default function ClientHomePage() {
               <span className="client-home-module-icon">▦</span>
               <strong>Calendário editorial</strong>
               <span className="client-home-module-description">Acompanhe datas, publicações e conteúdos programados.</span>
-              <span className="client-home-module-action">ACESSAR <b>↗</b></span>
+              <span className="client-home-module-action">ACESSAR <b></b></span>
             </a>
             <a className="client-home-module client-home-module-active" href="/cliente/briefings">
               <span className="client-home-module-number">02</span>
               <span className="client-home-module-icon">✳</span>
               <strong>Briefings</strong>
               <span className="client-home-module-description">Consulte seus roteiros, edite cenas e falas e baixe os PDFs para as gravações.</span>
-              <span className="client-home-module-action">ACESSAR <b>↗</b></span>
+              <span className="client-home-module-action">ACESSAR <b></b></span>
             </a>
             <a className="client-home-module client-home-module-active" href="/cliente/aprovacoes">
               <span className="client-home-module-number">03</span>
               <span className="client-home-module-icon">✓</span>
               <strong>Aprovações</strong>
               <span className="client-home-module-description">Revise conteúdos e envie solicitações de ajustes.</span>
-              <span className="client-home-module-action">ACESSAR <b>↗</b></span>
+              <span className="client-home-module-action">ACESSAR <b></b></span>
             </a>
             <a className="client-home-module client-home-module-active" href="/cliente/arquivos">
               <span className="client-home-module-number">04</span>
               <span className="client-home-module-icon">⌑</span>
               <strong>Arquivos e entregas</strong>
               <span className="client-home-module-description">Encontre materiais e arquivos da sua empresa.</span>
-              <span className="client-home-module-action">ACESSAR <b>↗</b></span>
+              <span className="client-home-module-action">ACESSAR <b></b></span>
             </a>
             <a className="client-home-module client-home-module-active" href="/cliente/financeiro">
               <span className="client-home-module-number">05</span>
               <span className="client-home-module-icon">＄</span>
               <strong>Financeiro</strong>
               <span className="client-home-module-description">Consulte seu pacote, pagamentos e histórico financeiro.</span>
-              <span className="client-home-module-action">ACESSAR <b>↗</b></span>
+              <span className="client-home-module-action">ACESSAR <b></b></span>
             </a>
             <a className="client-home-module client-home-module-active" href="/cliente/portfolio">
               <span className="client-home-module-number">06</span>
               <span className="client-home-module-icon">✦</span>
               <strong>Portfólio VYRA</strong>
               <span className="client-home-module-description">Descubra serviços que podem complementar sua marca.</span>
-              <span className="client-home-module-action">CONHECER <b>↗</b></span>
+              <span className="client-home-module-action">CONHECER <b></b></span>
             </a>
           </div>
         </section>
@@ -261,7 +261,7 @@ export default function ClientHomePage() {
               <span className="client-home-module-icon">♙</span>
               <strong>Gerenciar usuários</strong>
               <span className="client-home-module-description">Crie e gerencie os acessos das pessoas da sua equipe.</span>
-              <span className="client-home-module-action">GERENCIAR <b>↗</b></span>
+              <span className="client-home-module-action">GERENCIAR <b></b></span>
             </a>
           </div>
         </section>}
