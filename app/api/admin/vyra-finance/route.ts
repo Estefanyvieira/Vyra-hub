@@ -21,20 +21,27 @@ async function authorize(request: NextRequest) {
 
   // Valida o token com o cliente administrativo, seguindo o padrão já utilizado
   // nas demais rotas protegidas do VYRA HUB.
-  // A chave pública é usada para validar a sessão do usuário final.
-  // A chave secreta fica reservada às operações administrativas no banco.
-  const authVerifier = createClient(url, anonKey, {
-    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  // Validação direta pelo endpoint REST do Supabase Auth.
+  // Evita depender de uma sessão local no cliente supabase-js do servidor.
+  const authResponse = await fetch(`${url}/auth/v1/user`, {
+    method: "GET",
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
   });
-  const { data: authData, error: authError } = await authVerifier.auth.getUser(token);
-  if (authError || !authData.user) {
-    console.error("VYRA finance auth validation failed:", {
-      message: authError?.message || "Usuário não retornado",
-      status: authError?.status || null,
-      code: authError?.code || null,
+  const authData = await authResponse.json().catch(() => null);
+  if (!authResponse.ok || !authData?.id) {
+    const detail = typeof authData?.message === "string"
+      ? authData.message
+      : typeof authData?.msg === "string" ? authData.msg : "Token não reconhecido pelo Supabase Auth.";
+    console.error("VYRA finance auth REST validation failed:", {
+      status: authResponse.status,
+      message: detail,
+      code: authData?.code || null,
     });
-    const detail = authError?.message || "O Supabase não retornou o usuário da sessão.";
-    return { error: fail("O Supabase recusou a sessão: " + detail + ". Entre novamente.", 401) };
+    return { error: fail("Falha ao validar sua sessão (" + authResponse.status + "): " + detail + ". Entre novamente.", 401) };
   }
 
   const userClient = createClient(url, anonKey, {
@@ -42,11 +49,11 @@ async function authorize(request: NextRequest) {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   });
   const { data: profile, error: profileError } = await userClient
-    .from("profiles").select("role,full_name").eq("id", authData.user.id).maybeSingle();
+    .from("profiles").select("role,full_name").eq("id", authData.id).maybeSingle();
   if (profileError) return { error: fail("Falha ao consultar seu próprio perfil: " + profileError.message, 500) };
   if (!profile || profile.role !== "admin") return { error: fail("Acesso negado: seu perfil não está configurado como administrador.", 403) };
 
-  return { sb: serverClient(), user: { id: authData.user.id, email: authData.user.email }, profile };
+  return { sb: serverClient(), user: { id: authData.id, email: authData.email }, profile };
 }
 
 export async function GET(request: NextRequest) {
