@@ -10,15 +10,13 @@ const incomeCategories = ["Recebimento de cliente","Serviço avulso","Projeto es
 const money=(v:number)=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const stamp=(v:string)=>new Date(v).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
 async function getValidAccessToken(sb: ReturnType<typeof supabaseBrowser>){
- const {data,error}=await sb.auth.getSession();
- if(error)throw new Error("Não foi possível recuperar sua sessão. Entre novamente.");
- let session=data.session;
- if(!session || !session.access_token || !session.expires_at || session.expires_at*1000<Date.now()+60000){
-  const refreshed=await sb.auth.refreshSession();
-  if(refreshed.error || !refreshed.data.session)throw new Error("Sua sessão expirou. Entre novamente.");
-  session=refreshed.data.session;
+ // Renova a sessão antes de cada chamada protegida. Isso evita reutilizar
+ // um JWT ainda presente no navegador, mas cujo session_id já foi invalidado.
+ const refreshed=await sb.auth.refreshSession();
+ if(refreshed.error || !refreshed.data.session?.access_token){
+  throw new Error("Não foi possível renovar sua sessão com o Supabase. Saia da conta, entre novamente e tente mais uma vez.");
  }
- return session.access_token;
+ return refreshed.data.session.access_token;
 }
 function Star({className=""}:{className?:string}){return <svg className={className} viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 24.8 15.2 38.5 20 24.8 24.8 20 38.5 15.2 24.8 1.5 20 15.2 15.2 20 1.5Z" fill="currentColor"/></svg>}
 export default function VyraFinancePage(){
