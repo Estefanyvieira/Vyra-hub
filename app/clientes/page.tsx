@@ -201,7 +201,7 @@ export default function ClientsPage() {
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <div className="breadcrumb"><span>VYRA HUB</span><i>/</i> CLIENTES</div>
-          <button className="dashboard-logout" onClick={signOut}>Sair da conta <span>↗</span></button>
+          <button className="dashboard-logout" onClick={signOut}>Sair da conta <span></span></button>
         </header>
 
         <div className="dashboard-content">
