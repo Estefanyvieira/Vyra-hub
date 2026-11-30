@@ -213,7 +213,7 @@ export default function ContentPage() {
       <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br/>MAIS IMPACTO.</span></div>
     </aside>
     <section className="dashboard-main">
-      <header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> CONTEÚDO</div><button className="dashboard-logout" onClick={signOut}>Sair da conta ↗</button></header>
+      <header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> CONTEÚDO</div><button className="dashboard-logout" onClick={signOut}>Sair da conta</button></header>
       <div className="dashboard-content">
         <div className="dashboard-overline">✦ PLANEJAMENTO EDITORIAL <span>·</span> 03 / 06</div>
         <div className="clients-page-heading"><div><p className="hero-pretitle">ESTRATÉGIA QUE GANHA FORMA.</p><h1>Conteúdo em<br/><em>movimento.</em></h1><p className="hero-description">Organize as publicações de cada empresa, defina datas e acompanhe o andamento.</p></div><div className="clients-total"><strong>{posts.length.toString().padStart(2,"0")}</strong><span>PUBLICAÇÕES</span></div></div>
