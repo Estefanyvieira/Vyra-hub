@@ -115,7 +115,7 @@ export default function DashboardPage() {
       </aside>
 
       <section className="dashboard-main">
-        <header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> VISÃO GERAL</div><button className="dashboard-logout" onClick={signOut}>Sair da conta <span>↗</span></button></header>
+        <header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> VISÃO GERAL</div><button className="dashboard-logout" onClick={signOut}>Sair da conta</button></header>
         <div className="dashboard-content">
           <div className="dashboard-overline"><VyraStar className="overline-star" /> PAINEL ADMINISTRATIVO <span>·</span> CENTRAL DE COMANDO</div>
           <div className="dashboard-hero">
