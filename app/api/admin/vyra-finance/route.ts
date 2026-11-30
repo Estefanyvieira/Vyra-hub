@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
       source: "client_payment",
     }));
     const manual = (entries.data || []).map((r: any) => ({ ...r, source: "manual" }));
-    return NextResponse.json({ entries: [...manual, ...clientIncome].sort((a: any,b: any) => Date.parse(b.occurred_at)-Date.parse(a.occurred_at)), profileName: auth.profile.full_name || "" });
+    return NextResponse.json({ entries: [...manual, ...clientIncome].sort((a: any,b: any) => Date.parse(b.occurred_at)-Date.parse(a.occurred_at)), profileName: auth.profile.full_name || "", canDelete: (auth.user.email || "").toLowerCase() === "estefanybuck001@gmail.com" });
   } catch (error) { return fail(error instanceof Error ? error.message : "Não foi possível carregar o extrato.", 500); }
 }
 
@@ -99,6 +99,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const auth = await authorize(request);
     if ("error" in auth) return auth.error;
+    if ((auth.user.email || "").toLowerCase() !== "estefanybuck001@gmail.com") return fail("Somente a proprietária da VYRA pode excluir registros.", 403);
     const body = await request.json();
     const id = typeof body.id === "string" ? body.id : "";
     const password = typeof body.password === "string" ? body.password : "";
