@@ -16,6 +16,7 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
   const pathname = usePathname();
   const [theme, setTheme] = useState<Theme | null>(null);
   const [failed, setFailed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -127,8 +128,21 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
           <Link href="/cliente/financeiro" className={pathname.startsWith("/cliente/financeiro") ? "active" : ""}>FINANCEIRO</Link>
           <Link href="/cliente/portfolio" className={pathname.startsWith("/cliente/portfolio") ? "active" : ""}>PORTFÓLIO VYRA</Link>
         </nav>
-        <button className="client-global-signout" onClick={signOut}>SAIR ↗</button>
+        <button className="client-global-signout" onClick={signOut}>SAIR</button>
+        <button type="button" className={menuOpen ? "client-mobile-toggle is-open" : "client-mobile-toggle"} aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><span /><span /><span /></button>
       </header>
+      {menuOpen && <>
+        <button type="button" className="client-mobile-backdrop" aria-label="Fechar menu" onClick={() => setMenuOpen(false)} />
+        <nav className="client-mobile-drawer" aria-label="Navegação da empresa">
+          <p>ESPAÇO DA SUA EMPRESA</p>
+          {[
+            ["/cliente", "INÍCIO"], ["/cliente/calendario", "CALENDÁRIO"], ["/cliente/briefings", "BRIEFINGS"],
+            ["/cliente/aprovacoes", "APROVAÇÕES"], ["/cliente/arquivos", "ARQUIVOS"],
+            ["/cliente/financeiro", "FINANCEIRO"], ["/cliente/portfolio", "PORTFÓLIO VYRA"], ["/cliente/usuarios", "USUÁRIOS"]
+          ].map(([href, label]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={pathname === href || (href !== "/cliente" && pathname.startsWith(href + "/")) ? "client-mobile-link active" : "client-mobile-link"}>{label}</Link>)}
+          <button type="button" className="client-mobile-logout" onClick={signOut}>SAIR DA CONTA</button>
+        </nav>
+      </>}
       {children}
       <footer className="client-platform-signature">✦ VYRA HUB</footer>
     </div>
