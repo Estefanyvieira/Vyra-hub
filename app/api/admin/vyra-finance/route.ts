@@ -21,7 +21,9 @@ async function authorize(request: NextRequest) {
 
   // Valida o token com o cliente administrativo, seguindo o padrão já utilizado
   // nas demais rotas protegidas do VYRA HUB.
-  const authVerifier = createClient(url, secretKey, {
+  // A chave pública é usada para validar a sessão do usuário final.
+  // A chave secreta fica reservada às operações administrativas no banco.
+  const authVerifier = createClient(url, anonKey, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   });
   const { data: authData, error: authError } = await authVerifier.auth.getUser(token);
