@@ -115,7 +115,7 @@ export default function CompanyUsersPage() {
     <div className="client-home-content">
       <header className="client-home-section-heading">
         <div><p className="client-home-kicker">ACESSO DA EQUIPE · {company?.name || "SUA EMPRESA"}</p><h1>Gerenciar <em>usuários.</em></h1><p>Adicione pessoas para que elas também acessem o espaço da empresa.</p></div>
-        <Link href="/cliente" className="client-home-module-action">VOLTAR AO INÍCIO ↗</Link>
+        <Link href="/cliente" className="client-home-module-action">VOLTAR AO INÍCIO </Link>
       </header>
       <section className="client-brand-settings">
         <div><p className="client-home-kicker">LIMITE DE ACESSOS</p><h2>{total} de 6 logins utilizados</h2><p>O usuário principal já ocupa uma vaga. Você pode adicionar até {Math.max(0, 6 - total)} pessoa(s). Todos compartilham os mesmos módulos e dados da empresa.</p></div>
@@ -157,7 +157,7 @@ export default function CompanyUsersPage() {
         <label>Nova senha<input required type="password" minLength={8} maxLength={128} value={newPassword} onChange={e=>setNewPassword(e.target.value)} /></label>
         <div className="user-panel-actions"><button className="button" disabled={busy===resetting.id}>{busy===resetting.id ? "Salvando..." : "Redefinir senha"}</button><button type="button" className="user-action" onClick={()=>setResetting(null)}>Cancelar</button></div>
       </form>}
-      <button className="dashboard-logout" onClick={signOut}>Sair da conta ↗</button>
+      <button className="dashboard-logout" onClick={signOut}>Sair da conta </button>
     </div>
   </main>;
 }
