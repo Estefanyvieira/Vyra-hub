@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import "../styles.css";
+import MobileAdminMenu from "./components/mobile-admin-menu";
 
 export const metadata: Metadata = {
   title: "VYRA HUB | VYRA Mídia",
@@ -14,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body><MobileAdminMenu />{children}</body>
     </html>
   );
 }
