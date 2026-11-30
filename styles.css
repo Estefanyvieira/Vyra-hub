@@ -1039,3 +1039,29 @@ button,input,textarea{font:inherit}
   .client-mobile-link.active{color:var(--client-accent);background:color-mix(in srgb,var(--client-accent) 12%,transparent);border-left:2px solid var(--client-accent)}
   .client-mobile-logout{width:100%;min-height:46px;margin-top:22px;border:1px solid color-mix(in srgb,var(--client-accent) 55%,#302426);background:transparent;color:var(--client-accent);font:700 9px 'Montserrat',sans-serif;letter-spacing:.13em;cursor:pointer}
 }
+
+
+/* Identidade VYRA exclusiva do portfólio dentro da área do cliente */
+.client-global-nav a.vyra-portfolio-nav{display:inline-flex;align-items:center;gap:5px;color:#d9c4f5}
+.client-global-nav a.vyra-portfolio-nav .vyra-portfolio-nav-mark{color:#b36cff;font-size:15px;line-height:1}
+.client-global-nav a.vyra-portfolio-nav .vyra-portfolio-nav-word{font:700 8px 'Montserrat',sans-serif;letter-spacing:.13em}
+.client-global-nav a.vyra-portfolio-nav .vyra-portfolio-nav-word b{color:#b36cff}
+.client-global-nav a.vyra-portfolio-nav:hover,.client-global-nav a.vyra-portfolio-nav.active{color:#fff}
+.client-mobile-link.vyra-portfolio-nav{color:#d9c4f5}
+.client-mobile-link.vyra-portfolio-nav.active{color:#fff;background:rgba(179,108,255,.13);border-left-color:#b36cff}
+.vyra-portfolio-brand{--client-accent:#b36cff!important;background:radial-gradient(ellipse at 85% 0%,#281638 0%,#100d14 43%,#08070b 100%)!important;color:#f8f4fc}
+.vyra-portfolio-brand .client-module-kicker{color:#b36cff!important}
+.vyra-portfolio-brand .client-module-content>h1 em{color:#b36cff!important}
+.vyra-portfolio-brand .client-module-intro{color:#c7bbd3!important}
+.vyra-portfolio-wordmark{display:flex;align-items:center;gap:12px;margin:0 0 34px;color:#fff}
+.vyra-portfolio-wordmark .vyra-portfolio-star{font-size:42px;line-height:1;color:#b36cff;text-shadow:0 0 24px #9d4de866}
+.vyra-portfolio-wordmark>span:last-child{display:flex;flex-direction:column;font:800 30px/.82 'Montserrat',sans-serif;letter-spacing:.18em}
+.vyra-portfolio-wordmark small{margin-top:8px;color:#b36cff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.48em}
+.vyra-portfolio-brand .client-portfolio-category-head{border-color:#68418c}
+.vyra-portfolio-brand .client-portfolio-category-head h2 i,.vyra-portfolio-brand .client-portfolio-price,.vyra-portfolio-brand .client-portfolio-promo strong{color:#b36cff}
+.vyra-portfolio-brand .client-portfolio-item{background:linear-gradient(145deg,#191321,#0e0b13);border-color:#443052}
+.vyra-portfolio-brand .client-portfolio-item h3,.vyra-portfolio-brand .client-portfolio-topic-detail h4{color:#f7f0ff}
+.vyra-portfolio-brand .client-portfolio-mosaic-item{background:#191321;border-color:#443052}
+.vyra-portfolio-brand .client-service-cta{border-color:#b36cff;color:#d9c4f5}
+.vyra-portfolio-brand .client-portfolio-signature>span{color:#b36cff}
+.vyra-portfolio-brand .client-portfolio-signature small{color:#bca9ce}
