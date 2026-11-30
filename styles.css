@@ -67,7 +67,7 @@ button,input,textarea{font:inherit}
 .dashboard-topbar{height:78px;padding:0 clamp(24px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #24202b}
 .breadcrumb{font:600 9px 'Montserrat',sans-serif;letter-spacing:.19em;color:#a69bad}
 .breadcrumb span{color:#fff}.breadcrumb i{font-style:normal;color:var(--purple);padding:0 10px}
-.dashboard-logout{background:none;border:0;color:#a99fb1;font:600 10px 'Montserrat',sans-serif;cursor:pointer;letter-spacing:.04em}
+.dashboard-logout{background:none;border:0;color:var(--purple);font:600 10px 'Montserrat',sans-serif;cursor:pointer;letter-spacing:.04em}
 .dashboard-logout span{color:var(--purple);padding-left:7px}
 .dashboard-content{max-width:1160px;margin:0 auto;padding:58px clamp(24px,5vw,70px) 28px}
 .dashboard-overline{display:flex;align-items:center;gap:9px;color:#b9a9c5;font:700 9px 'Montserrat',sans-serif;letter-spacing:.2em}
