@@ -72,7 +72,7 @@ export default function Login() {
       <section className="auth-card">
         <div className="brand">VYRA<span>.</span></div>
         <p className="eyebrow">ÁREA EXCLUSIVA</p>
-        <h1>Bem-vinda de volta.</h1>
+        <h1>Bem-vindo.</h1>
         <p className="muted">Entre para acessar seu espaço na VYRA HUB.</p>
 
         <form onSubmit={submit}>
