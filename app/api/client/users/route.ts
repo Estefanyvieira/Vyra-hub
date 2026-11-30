@@ -17,7 +17,7 @@ async function authorize(request: NextRequest) {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) return { error: fail("Sua sessão expirou. Entre novamente.", 401) };
   const { data: profile, error: profileError } = await supabase.from("profiles").select("id, role, client_id, is_primary").eq("id", data.user.id).maybeSingle();
-  if (profileError || profile?.role !== "client" || profile.is_primary !== true || !profile.client_id) return { error: fail("Somente o usuário principal pode gerenciar os acessos da empresa.", 403) };
+  if (profileError || profile?.role !== "client" || profile.is_primary !== true || !profile.client_id) return { error: fail("Acesso não autorizado.", 403) };
   return { supabase, clientId: profile.client_id };
 }
 async function details(supabase: ReturnType<typeof makeClient>, profile: { id: string; full_name: string | null; created_at: string }) {
