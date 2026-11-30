@@ -94,3 +94,24 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ entry: data });
   } catch (error) { return fail(error instanceof Error ? error.message : "Não foi possível salvar o lançamento.", 500); }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const auth = await authorize(request);
+    if ("error" in auth) return auth.error;
+    const body = await request.json();
+    const id = typeof body.id === "string" ? body.id : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!id) return fail("Identifique o lançamento que deseja excluir.");
+    if (password.length < 8) return fail("Confirme sua senha para excluir o lançamento.");
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!anonKey) return fail("A configuração de autenticação do servidor está incompleta.", 500);
+    const verifier = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const { data: verified, error: verifyError } = await verifier.auth.signInWithPassword({ email: auth.user.email || "", password });
+    await verifier.auth.signOut();
+    if (verifyError || verified.user?.id !== auth.user.id) return fail("A senha não confere. O lançamento não foi excluído.", 401);
+    const { error } = await auth.sb.from("vyra_financial_entries").delete().eq("id", id);
+    if (error) return fail(error.message, 500);
+    return NextResponse.json({ success: true });
+  } catch (error) { return fail(error instanceof Error ? error.message : "Não foi possível excluir o lançamento.", 500); }
+}
