@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
     if (!anonKey) return fail("A configuração de autenticação do servidor está incompleta.", 500);
     const verifier = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: verified, error: verifyError } = await verifier.auth.signInWithPassword({ email: auth.user.email || "", password });
-    await verifier.auth.signOut();
+    await verifier.auth.signOut({ scope: "local" });
     if (verifyError || verified.user?.id !== auth.user.id) return fail("A senha não confere com a conta conectada. O lançamento não foi salvo.", 401);
     const { data, error } = await auth.sb.from("vyra_financial_entries").insert({
       direction, category, description, amount, occurred_at: new Date().toISOString(),
@@ -123,7 +123,7 @@ export async function DELETE(request: NextRequest) {
     if (!anonKey) return fail("A configuração de autenticação do servidor está incompleta.", 500);
     const verifier = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: verified, error: verifyError } = await verifier.auth.signInWithPassword({ email: auth.user.email || "", password });
-    await verifier.auth.signOut();
+    await verifier.auth.signOut({ scope: "local" });
     if (verifyError || verified.user?.id !== auth.user.id) return fail("A senha não confere. O lançamento não foi excluído.", 401);
     const { error } = await auth.sb.from("vyra_financial_entries").delete().eq("id", id);
     if (error) return fail(error.message, 500);
