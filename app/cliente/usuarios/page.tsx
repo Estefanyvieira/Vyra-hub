@@ -52,7 +52,7 @@ export default function CompanyUsersPage() {
         if (!data.user) { router.replace("/login"); return; }
         const { data: profile } = await supabase.from("profiles").select("role, is_primary").eq("id", data.user.id).single();
         if (profile?.role !== "client") { router.replace(profile?.role === "admin" ? "/dashboard" : "/login"); return; }
-        if (profile.is_primary !== true) { router.replace("/cliente"); return; }
+        // A API valida o usuário principal, inclusive para cadastros antigos sem a flag atualizada.
         await loadUsers();
       } catch (e) { if (alive) setError(e instanceof Error ? e.message : "Ocorreu um erro."); }
       finally { if (alive) setLoading(false); }
