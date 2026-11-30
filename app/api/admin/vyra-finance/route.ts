@@ -10,21 +10,36 @@ function serverClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 async function authorize(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
+  const authorization = request.headers.get("authorization") || "";
+  const token = authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim() || "";
   if (!token) return { error: fail("Sessão não encontrada. Entre novamente.", 401) };
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!anonKey) return { error: fail("A configuração de autenticação do servidor está incompleta.", 500) };
-  const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, anonKey, {
+  if (!url || !anonKey) return { error: fail("A configuração de autenticação do servidor está incompleta.", 500) };
+
+  // Valida o JWT diretamente no endpoint Auth, sem depender de sessão local do SDK.
+  const authResponse = await fetch(`${url}/auth/v1/user`, {
+    method: "GET",
+    headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  const authUser = await authResponse.json().catch(() => null);
+  if (!authResponse.ok || !authUser?.id) {
+    const detail = typeof authUser?.message === "string" ? authUser.message : "token inválido ou expirado";
+    return { error: fail("Não foi possível validar sua sessão: " + detail + ". Entre novamente.", 401) };
+  }
+
+  const userClient = createClient(url, anonKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { data, error } = await userClient.auth.getUser(token);
-  if (error || !data.user) return { error: fail("Não foi possível validar sua sessão: " + (error?.message || "usuário não identificado") + ". Entre novamente.", 401) };
   const { data: profile, error: profileError } = await userClient
-    .from("profiles").select("role,full_name").eq("id", data.user.id).maybeSingle();
+    .from("profiles").select("role,full_name").eq("id", authUser.id).maybeSingle();
   if (profileError) return { error: fail("Falha ao consultar seu próprio perfil: " + profileError.message, 500) };
   if (!profile || profile.role !== "admin") return { error: fail("Acesso negado: seu perfil não está configurado como administrador.", 403) };
-  return { sb: serverClient(), user: data.user, profile };
+
+  return { sb: serverClient(), user: { id: authUser.id, email: authUser.email }, profile };
 }
 
 export async function GET(request: NextRequest) {
