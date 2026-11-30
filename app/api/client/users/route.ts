@@ -16,8 +16,26 @@ async function authorize(request: NextRequest) {
   if (!token) return { error: fail("Sessão não encontrada. Entre novamente.", 401) };
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) return { error: fail("Sua sessão expirou. Entre novamente.", 401) };
-  const { data: profile, error: profileError } = await supabase.from("profiles").select("id, role, client_id, is_primary").eq("id", data.user.id).maybeSingle();
-  if (profileError || profile?.role !== "client" || profile.is_primary !== true || !profile.client_id) return { error: fail("Acesso não autorizado.", 403) };
+  const { data: profile, error: profileError } = await supabase.from("profiles").select("id, role, client_id, is_primary, created_at").eq("id", data.user.id).maybeSingle();
+  if (profileError || profile?.role !== "client" || !profile.client_id) return { error: fail("Acesso não autorizado.", 403) };
+
+  // A flag is_primary é a referência principal. Como compatibilidade com cadastros
+  // antigos, se ainda não houver nenhum principal marcado, considera o primeiro
+  // perfil de cliente criado para a empresa. Isso não libera usuários secundários.
+  const { data: markedPrimary, error: primaryError } = await supabase
+    .from("profiles").select("id").eq("client_id", profile.client_id)
+    .eq("role", "client").eq("is_primary", true).maybeSingle();
+  if (primaryError) return { error: fail("Não foi possível validar o responsável da empresa.", 500) };
+
+  let isPrimary = markedPrimary?.id === profile.id;
+  if (!markedPrimary) {
+    const { data: firstProfile, error: firstError } = await supabase
+      .from("profiles").select("id").eq("client_id", profile.client_id)
+      .eq("role", "client").order("created_at", { ascending: true }).limit(1).maybeSingle();
+    if (firstError) return { error: fail("Não foi possível validar o responsável da empresa.", 500) };
+    isPrimary = firstProfile?.id === profile.id;
+  }
+  if (!isPrimary) return { error: fail("Acesso não autorizado.", 403) };
   return { supabase, clientId: profile.client_id };
 }
 async function details(supabase: ReturnType<typeof makeClient>, profile: { id: string; full_name: string | null; created_at: string }) {
