@@ -11,7 +11,7 @@ function serverClient() {
 }
 async function authorize(request: NextRequest) {
   const authorization = request.headers.get("authorization") || "";
-  const token = authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim() || "";
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() || "";
   if (!token) return { error: fail("Sessão não encontrada. Entre novamente.", 401) };
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
