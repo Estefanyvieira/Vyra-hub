@@ -26,7 +26,13 @@ async function authorize(request: NextRequest) {
   });
   const { data: authData, error: authError } = await authVerifier.auth.getUser(token);
   if (authError || !authData.user) {
-    return { error: fail("Sua sessão é inválida ou expirou. Entre novamente.", 401) };
+    console.error("VYRA finance auth validation failed:", {
+      message: authError?.message || "Usuário não retornado",
+      status: authError?.status || null,
+      code: authError?.code || null,
+    });
+    const detail = authError?.message || "O Supabase não retornou o usuário da sessão.";
+    return { error: fail("O Supabase recusou a sessão: " + detail + ". Entre novamente.", 401) };
   }
 
   const userClient = createClient(url, anonKey, {
