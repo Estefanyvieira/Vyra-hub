@@ -18,7 +18,7 @@ const modules = [
 export default function MobileAdminMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  if (!pathname || pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/cliente") || pathname.startsWith("/reset-password")) return null;
+  if (!pathname || pathname === "/" || pathname.startsWith("/login") || pathname === "/cliente" || pathname.startsWith("/cliente/") || pathname.startsWith("/reset-password")) return null;
 
   return (
     <div className="mobile-admin-navigation">
