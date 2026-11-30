@@ -32,6 +32,7 @@ export async function DELETE(request: NextRequest) {
 
   const { data: authData, error: authError } = await supabase.auth.getUser(token);
   if (authError || !authData.user) return fail("Sua sessão é inválida ou expirou. Entre novamente.", 401);
+  if ((authData.user.email || "").toLowerCase() !== "estefanybuck001@gmail.com") return fail("Somente a proprietária da VYRA pode excluir empresas.", 403);
 
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
