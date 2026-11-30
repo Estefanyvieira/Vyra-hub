@@ -140,7 +140,7 @@ export default function AdminApprovalsPage() {
       <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br/>MAIS IMPACTO.</span></div>
     </aside>
     <section className="dashboard-main">
-      <header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> APROVAÇÕES</div><button className="dashboard-logout" onClick={signOut}>Sair da conta ↗</button></header>
+      <header className="dashboard-topbar"><div className="breadcrumb"><span>VYRA HUB</span><i>/</i> APROVAÇÕES</div><button className="dashboard-logout" onClick={signOut}>Sair da conta</button></header>
       <div className="dashboard-content">
         <div className="dashboard-overline">✦ CONTROLE DE QUALIDADE <span>·</span> 04 / 06</div>
         <div className="clients-page-heading">
