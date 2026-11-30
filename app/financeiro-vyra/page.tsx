@@ -35,11 +35,12 @@ export default function VyraFinancePage(){
   if(confirmation===null)return;
   setBusy(true);setMessage("");
   try{
-   const sb=supabaseBrowser();const {data:s}=await sb.auth.getSession();const token=s.session?.access_token;
-   if(!token)throw new Error("Sua sessão expirou. Entre novamente.");
+   const sb=supabaseBrowser();
+   const token=await getValidAccessToken(sb);
    const response=await fetch("/api/admin/vyra-finance",{method:"DELETE",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:entry.id,password:confirmation})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Não foi possível excluir.");
-   setMessage("Lançamento excluído do extrato.");await load();
+   setEntries(current=>current.filter(item=>item.id!==entry.id));
+   setMessage("Lançamento excluído do extrato.");
   }catch(e){setMessage(e instanceof Error?e.message:"Não foi possível excluir.");}
   finally{setBusy(false);}
  }
