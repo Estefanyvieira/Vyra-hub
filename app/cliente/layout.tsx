@@ -126,7 +126,7 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
           <Link href="/cliente/aprovacoes" className={pathname.startsWith("/cliente/aprovacoes") ? "active" : ""}>APROVAÇÕES</Link>
           <Link href="/cliente/arquivos" className={pathname.startsWith("/cliente/arquivos") ? "active" : ""}>ARQUIVOS</Link>
           <Link href="/cliente/financeiro" className={pathname.startsWith("/cliente/financeiro") ? "active" : ""}>FINANCEIRO</Link>
-          <Link href="/cliente/portfolio" className={pathname.startsWith("/cliente/portfolio") ? "active" : ""}>PORTFÓLIO VYRA</Link>
+          <Link href="/cliente/portfolio" className={pathname.startsWith("/cliente/portfolio") ? "active" : ""}><span className="vyra-portfolio-nav-mark">✦</span><span className="vyra-portfolio-nav-word">PORTFÓLIO <b>VYRA</b></span></Link>
         </nav>
         <button className="client-global-signout" onClick={signOut}>SAIR</button>
         <button type="button" className={menuOpen ? "client-mobile-toggle is-open" : "client-mobile-toggle"} aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><span /><span /><span /></button>
@@ -138,7 +138,7 @@ export default function ClientAreaLayout({ children }: { children: React.ReactNo
           {[
             ["/cliente", "INÍCIO"], ["/cliente/calendario", "CALENDÁRIO"], ["/cliente/briefings", "BRIEFINGS"],
             ["/cliente/aprovacoes", "APROVAÇÕES"], ["/cliente/arquivos", "ARQUIVOS"],
-            ["/cliente/financeiro", "FINANCEIRO"], ["/cliente/portfolio", "PORTFÓLIO VYRA"], ["/cliente/usuarios", "USUÁRIOS"]
+            ["/cliente/financeiro", "FINANCEIRO"], ["/cliente/portfolio", "✦  PORTFÓLIO VYRA"], ["/cliente/usuarios", "USUÁRIOS"]
           ].map(([href, label]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={pathname === href || (href !== "/cliente" && pathname.startsWith(href + "/")) ? "client-mobile-link active" : "client-mobile-link"}>{label}</Link>)}
           <button type="button" className="client-mobile-logout" onClick={signOut}>SAIR DA CONTA</button>
         </nav>
