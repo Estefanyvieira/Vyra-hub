@@ -1286,3 +1286,11 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
 }
 .briefing-schedule-field input:focus,.briefing-schedule-field select:focus{outline:1px solid #b36cff;border-color:#b36cff}
 @media(max-width:900px){.briefing-schedule-field{min-width:0;width:100%;margin-top:10px}}
+
+/* Destaca o módulo Calendário geral quando a âncora estiver ativa. */
+.vyra-dashboard:has(#calendario-geral:target) .dashboard-nav a.nav-entry[href="/conteudo#calendario-geral"]{background:linear-gradient(90deg,rgba(179,108,255,.15),rgba(179,108,255,.035));border-color:rgba(179,108,255,.22)}
+.vyra-dashboard:has(#calendario-geral:target) .dashboard-nav a.nav-entry[href="/conteudo#calendario-geral"] .nav-name{color:#fff}
+.vyra-dashboard:has(#calendario-geral:target) .dashboard-nav a.nav-entry[href="/conteudo#calendario-geral"]::after{content:"✦";margin-left:auto;color:var(--purple)}
+.vyra-dashboard:has(#calendario-geral:target) .dashboard-nav a.nav-entry.selected:not([href="/conteudo#calendario-geral"]){background:transparent;border-color:transparent}
+.vyra-dashboard:has(#calendario-geral:target) .dashboard-nav a.nav-entry.selected:not([href="/conteudo#calendario-geral"]) .nav-name{color:inherit}
+.vyra-dashboard:has(#calendario-geral:target) .dashboard-nav a.nav-entry.selected:not([href="/conteudo#calendario-geral"]) .nav-star{display:none}
