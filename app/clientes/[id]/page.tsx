@@ -233,9 +233,9 @@ export default function ClientWorkspacePreviewPage() {
           </div>
           <div className="client-grid">
             <Link className="client-card" href={`/clientes/${client.id}/briefings`}><strong>Briefings</strong><span>Crie roteiros por vídeo, edite conteúdos e acompanhe as alterações dos clientes.</span><small>GERENCIAR BRIEFINGS ↗</small></Link>
-            <div className="client-card"><strong>Calendário</strong><span>Planejamento dos conteúdos.</span><small>Em preparação</small></div>
-            <div className="client-card"><strong>Aprovações</strong><span>Revisão e aprovação de conteúdos.</span><small>Em preparação</small></div>
-            <div className="client-card"><strong>Arquivos</strong><span>Materiais e entregas da empresa.</span><small>Em preparação</small></div>
+            <Link className="client-card" href={`/clientes/${client.id}/calendario`}><strong>Calendário</strong><span>Visualize a agenda de publicações desta empresa.</span><small>ACESSAR CALENDÁRIO ↗</small></Link>
+            <Link className="client-card" href={`/clientes/${client.id}/aprovacoes`}><strong>Aprovações</strong><span>Acompanhe os conteúdos e atualize os status desta empresa.</span><small>ACESSAR APROVAÇÕES ↗</small></Link>
+            <Link className="client-card" href={`/clientes/${client.id}/arquivos`}><strong>Arquivos</strong><span>Consulte os materiais e entregas desta empresa.</span><small>ACESSAR ARQUIVOS ↗</small></Link>
           </div>
           <p className="clients-note">Todos os usuários vinculados compartilham o mesmo espaço e a identidade visual desta empresa.</p>
         </div>
