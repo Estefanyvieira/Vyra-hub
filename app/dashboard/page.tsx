@@ -104,7 +104,7 @@ export default function DashboardPage() {
         <nav className="dashboard-nav" aria-label="Navegação administrativa">
           <Link className="nav-entry selected" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span><VyraStar className="nav-star" /></Link>
           <Link className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-          <Link className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></Link>
+          <Link className="nav-entry" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span></Link><Link className="nav-entry" href="/conteudo#calendario-geral"><span className="nav-number">04</span><span className="nav-name">Calendário geral</span></Link>
           <Link className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span></Link>
           <Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link>
           <Link className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span></Link>
