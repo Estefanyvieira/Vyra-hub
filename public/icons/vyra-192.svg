@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#09070d"/><path d="M96 19 111 79 173 96 111 113 96 173 81 113 19 96 81 79Z" fill="#a855f7"/><circle cx="96" cy="96" r="10" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<rect width="192" height="192" rx="38" fill="#000000"/>
+<defs><linearGradient id="vyraPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d000ff"/><stop offset="0.52" stop-color="#9900ff"/><stop offset="1" stop-color="#6500c8"/></linearGradient></defs>
+<path d="M96 8 C94 49 85 85 8 96 C85 107 94 143 96 184 C98 143 107 107 184 96 C107 85 98 49 96 8Z" fill="url(#vyraPurple)"/>
+</svg>
