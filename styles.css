@@ -1183,3 +1183,29 @@ button,input,textarea{font:inherit}
   .briefing-admin-layout>.briefing-editor::-webkit-scrollbar-thumb{background:#67447e;border-radius:10px}
 }
 
+/* Botão de baixar PDF com contraste e identidade visual VYRA */
+button.briefing-print-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:12px 17px;
+  border:1px solid var(--client-accent);
+  border-radius:3px;
+  background:var(--client-accent);
+  color:#171011;
+  font:800 9px 'Montserrat',sans-serif;
+  letter-spacing:.14em;
+  opacity:1;
+  text-shadow:none;
+  cursor:pointer;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+button.briefing-print-button:hover{
+  background:color-mix(in srgb,var(--client-accent) 82%,#fff);
+  border-color:color-mix(in srgb,var(--client-accent) 82%,#fff);
+  color:#120d10;
+}
+button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent);outline-offset:3px}
+@media print{button.briefing-print-button{display:none!important}}
+
