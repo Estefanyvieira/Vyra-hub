@@ -13,10 +13,26 @@ export default function AdminClientFiles(){
         <Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span><span className="vyra-mark">✦</span></Link>
         <p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule" />
         <p className="sidebar-label">ESPAÇO DE TRABALHO</p>
-        <nav className="dashboard-nav">
-          <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
-          <Link className="nav-entry selected" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-        </nav>
+        <nav className="dashboard-nav" aria-label="Navegação administrativa">
+<Link className={"nav-entry"} href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
+<Link className={"nav-entry"} href="/conteudo#calendario-geral"><span className="nav-number">02</span><span className="nav-name">Calendário geral</span></Link>
+<Link className={"nav-entry selected"} href="/clientes"><span className="nav-number">03</span><span className="nav-name">Clientes</span><span className="nav-star">✦</span></Link>
+<Link className={"nav-entry"} href="/conteudo"><span className="nav-number">04</span><span className="nav-name">Conteúdo</span></Link>
+<Link className={"nav-entry"} href="/aprovacoes"><span className="nav-number">05</span><span className="nav-name">Aprovações</span></Link>
+<Link className={"nav-entry"} href="/arquivos"><span className="nav-number">06</span><span className="nav-name">Arquivos</span></Link>
+<Link className={"nav-entry"} href="/financeiro"><span className="nav-number">07</span><span className="nav-name">Financeiro dos clientes</span></Link>
+<Link className={"nav-entry"} href="/portfolio"><span className="nav-number">08</span><span className="nav-name">Portfólio VYRA</span></Link>
+<Link className={"nav-entry"} href="/financeiro-vyra"><span className="nav-number">09</span><span className="nav-name">Financeiro VYRA</span></Link>
+</nav>
+<p className="sidebar-label client-sidebar-subtitle">EMPRESA SELECIONADA</p>
+<nav className="dashboard-nav client-company-nav" aria-label="Módulos da empresa selecionada">
+<Link className={"nav-entry"} href={`/clientes/${id}`}><span className="nav-number">01</span><span className="nav-name">Visão geral da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/briefings`}><span className="nav-number">02</span><span className="nav-name">Briefings</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/calendario`}><span className="nav-number">03</span><span className="nav-name">Calendário da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/aprovacoes`}><span className="nav-number">04</span><span className="nav-name">Aprovações da empresa</span></Link>
+<Link className={"nav-entry selected"} href={`/clientes/${id}/arquivos`}><span className="nav-number">05</span><span className="nav-name">Arquivos da empresa</span><span className="nav-star">✦</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/usuarios`}><span className="nav-number">06</span><span className="nav-name">Gerenciar usuários</span></Link>
+</nav>
         <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br />MAIS IMPACTO.</span></div>
       </aside><div className="client-module-content"><p className="client-module-kicker">ARQUIVOS · VISÃO ADMINISTRATIVA</p><h1>{company?.name||"Empresa"} <em>arquivos.</em></h1><p className="client-module-intro">Materiais e entregas vinculados exclusivamente a esta empresa.</p><p><Link href={`/clientes/${id}`}>Voltar à empresa</Link></p>{error&&<p className="client-module-error">{error}</p>}{rows.length===0?<div className="client-module-empty"><span>✦</span><h2>Nenhum arquivo cadastrado.</h2><p>Os materiais compartilhados com esta empresa aparecerão aqui.</p></div>:<div className="client-finance-list">{rows.map(row=><article key={row.id}><div><span className="client-service-category">ENTREGA VYRA</span><h3>{row.title}</h3><p>Disponibilizado em {new Date(row.created_at).toLocaleDateString("pt-BR")}</p></div>{row.url?<a className="client-service-cta" href={row.url} target="_blank" rel="noreferrer">VISUALIZAR</a>:<span>Arquivo indisponível</span>}</article>)}</div>}</div></main>;
 }
