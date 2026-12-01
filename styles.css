@@ -1337,3 +1337,5 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
   .admin-client-layout>.client-module-content,
   .admin-client-layout>.client-calendar-content{padding:32px 18px 60px}
 }
+
+@media(max-width:900px){.admin-client-layout{display:block!important}.admin-client-layout>.admin-client-sidebar{display:none!important}.admin-client-layout>.client-module-content{padding:32px 18px 60px!important}}
