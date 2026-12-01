@@ -16,10 +16,26 @@ export default function AdminClientApprovals(){
         <Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span><span className="vyra-mark">✦</span></Link>
         <p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule" />
         <p className="sidebar-label">ESPAÇO DE TRABALHO</p>
-        <nav className="dashboard-nav">
-          <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
-          <Link className="nav-entry selected" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-        </nav>
+        <nav className="dashboard-nav" aria-label="Navegação administrativa">
+<Link className={"nav-entry"} href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
+<Link className={"nav-entry"} href="/conteudo#calendario-geral"><span className="nav-number">02</span><span className="nav-name">Calendário geral</span></Link>
+<Link className={"nav-entry selected"} href="/clientes"><span className="nav-number">03</span><span className="nav-name">Clientes</span><span className="nav-star">✦</span></Link>
+<Link className={"nav-entry"} href="/conteudo"><span className="nav-number">04</span><span className="nav-name">Conteúdo</span></Link>
+<Link className={"nav-entry"} href="/aprovacoes"><span className="nav-number">05</span><span className="nav-name">Aprovações</span></Link>
+<Link className={"nav-entry"} href="/arquivos"><span className="nav-number">06</span><span className="nav-name">Arquivos</span></Link>
+<Link className={"nav-entry"} href="/financeiro"><span className="nav-number">07</span><span className="nav-name">Financeiro dos clientes</span></Link>
+<Link className={"nav-entry"} href="/portfolio"><span className="nav-number">08</span><span className="nav-name">Portfólio VYRA</span></Link>
+<Link className={"nav-entry"} href="/financeiro-vyra"><span className="nav-number">09</span><span className="nav-name">Financeiro VYRA</span></Link>
+</nav>
+<p className="sidebar-label client-sidebar-subtitle">EMPRESA SELECIONADA</p>
+<nav className="dashboard-nav client-company-nav" aria-label="Módulos da empresa selecionada">
+<Link className={"nav-entry"} href={`/clientes/${id}`}><span className="nav-number">01</span><span className="nav-name">Visão geral da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/briefings`}><span className="nav-number">02</span><span className="nav-name">Briefings</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/calendario`}><span className="nav-number">03</span><span className="nav-name">Calendário da empresa</span></Link>
+<Link className={"nav-entry selected"} href={`/clientes/${id}/aprovacoes`}><span className="nav-number">04</span><span className="nav-name">Aprovações da empresa</span><span className="nav-star">✦</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/arquivos`}><span className="nav-number">05</span><span className="nav-name">Arquivos da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/usuarios`}><span className="nav-number">06</span><span className="nav-name">Gerenciar usuários</span></Link>
+</nav>
         <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br />MAIS IMPACTO.</span></div>
       </aside><div className="client-module-content"><p className="client-module-kicker">APROVAÇÕES · VISÃO ADMINISTRATIVA</p><h1>{company?.name||"Empresa"} <em>aprovações.</em></h1><p className="client-module-intro">Publicações desta empresa e seus respectivos status de aprovação.</p><p><Link href={`/clientes/${id}`}>Voltar à empresa</Link></p>{error&&<p className="client-module-error">{error}</p>}{notice&&<p role="status">{notice}</p>}{posts.length===0?<div className="client-module-empty"><span>✦</span><h2>Nenhuma publicação em aprovação.</h2><p>As publicações enviadas para aprovação aparecerão aqui.</p></div>:<div className="client-finance-list">{posts.map(p=><article key={p.id}><div><span className="client-service-category">{p.format||"CONTEÚDO"} · {labels[p.status]||p.status}</span><h3>{p.title}</h3><p>{p.scheduled_for?new Date(p.scheduled_for+"T12:00:00").toLocaleDateString("pt-BR"):"Sem data prevista"}</p>{p.caption&&<p>{p.caption}</p>}{p.url&&(p.media_type?.startsWith("video/")?<video src={p.url} controls style={{maxWidth:"100%",maxHeight:360}}/>:<img src={p.url} alt={p.title} style={{maxWidth:"100%",maxHeight:360,objectFit:"contain"}}/>)}</div><div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:14}}><label>Status<select value={p.status} onChange={e=>changeStatus(p,e.target.value)}><option value="pending">Aguardando aprovação</option><option value="approved">Aprovado</option><option value="changes_requested">Ajustes solicitados</option><option value="published">Publicado</option></select></label><button type="button" onClick={()=>deletePost(p)} disabled={deletingPost===p.id} style={{background:"transparent",border:"1px solid #a33b55",color:"#e58a9d",padding:"10px 16px",cursor:deletingPost===p.id?"wait":"pointer",opacity:deletingPost===p.id?0.6:1}}>{deletingPost===p.id?"EXCLUINDO...":"EXCLUIR PUBLICAÇÃO"}</button></div></article>)}</div>}</div></main>;
 }
