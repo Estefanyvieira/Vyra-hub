@@ -105,12 +105,11 @@ export default function ContentPage() {
     return `${year}-${month}-${day}`;
   }
 
-  function calendarPostClass(status: Post["status"]) {
-    if (status === "pending") return "calendar-event calendar-event-pending";
-    if (status === "changes_requested") return "calendar-event calendar-event-changes";
-    if (status === "approved") return "calendar-event calendar-event-approved";
-    if (status === "published") return "calendar-event calendar-event-published";
-    return "calendar-event calendar-event-draft";
+  function calendarPostClass(post: Post) {
+    const format=(post.format||"").toLowerCase();
+    if(format.includes("carrossel")) return "calendar-event calendar-format-carousel";
+    if(["arte","post estático","post estatico","foto","post"].some(v=>format.includes(v))) return "calendar-event calendar-format-photo";
+    return "calendar-event calendar-format-video";
   }
 
   function chooseFile(file: File | null) {
@@ -256,8 +255,8 @@ export default function ContentPage() {
               const today = date && dateKey(date) === dateKey(new Date());
               return <div className={`calendar-day${date ? "" : " calendar-day-empty"}${today ? " calendar-day-today" : ""}`} key={key}>
                 {date && <><span className="calendar-day-number">{date.getDate()}</span><div className="calendar-day-events">
-                  {dayPosts.map(post => <div className={calendarPostClass(post.status)} key={post.id} title={`${post.title} — ${statusLabels[post.status]}`}>
-                    <strong>{post.title}</strong><small>{clients.find(client=>client.id===post.client_id)?.name ?? "Cliente"} · {post.status === "pending" ? "Aguardando aprovação" : post.status === "changes_requested" ? "ALTERAÇÃO NECESSÁRIA" : statusLabels[post.status]}</small>
+                  {dayPosts.map(post => <div className={calendarPostClass(post)} key={post.id} title={`${post.title} — ${statusLabels[post.status]}`}>
+                    <strong>{post.title}</strong><small>{clients.find(client=>client.id===post.client_id)?.name ?? "Cliente"} · {statusLabels[post.status]}</small>
                   </div>)}
                 </div></>}
               </div>;
