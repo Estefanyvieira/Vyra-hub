@@ -163,10 +163,17 @@ export default function CompanyUsersPage() {
           <div><strong>{user.full_name}</strong><small>{user.email}</small></div>
           <span className={user.active ? "user-status" : "user-status user-status-off"}>{user.active ? "ATIVO" : "DESATIVADO"}</span>
           <div className="user-actions">
-            <button type="button" className="user-action" onClick={()=>{setEditing(user);setEditName(user.full_name);setEditEmail(user.email);setResetting(null);}}>Editar</button>
-            <button type="button" className="user-action" onClick={()=>{setResetting(user);setNewPassword("");setEditing(null);}}>Redefinir senha</button>
-            <button type="button" className="user-action user-action-warn" disabled={busy===user.id} onClick={()=>toggle(user)}>{busy===user.id ? "Aguarde..." : user.active ? "Desativar" : "Reativar"}</button>
-            <button type="button" className="user-action user-action-warn" disabled={busy===user.id} onClick={()=>deleteUser(user)}>{busy===user.id ? "Aguarde..." : "Excluir acesso"}</button>
+            <details className="user-actions-menu">
+              <summary aria-label={`Abrir opções de ${user.full_name}`} title="Opções do acesso">
+                <span></span><span></span><span></span>
+              </summary>
+              <div className="user-actions-dropdown">
+                <button type="button" className="user-action" onClick={(e)=>{e.currentTarget.closest("details")?.removeAttribute("open");setEditing(user);setEditName(user.full_name);setEditEmail(user.email);setResetting(null);}}>Editar</button>
+                <button type="button" className="user-action" onClick={(e)=>{e.currentTarget.closest("details")?.removeAttribute("open");setResetting(user);setNewPassword("");setEditing(null);}}>Redefinir senha</button>
+                <button type="button" className="user-action user-action-warn" disabled={busy===user.id} onClick={(e)=>{e.currentTarget.closest("details")?.removeAttribute("open");toggle(user);}}>{user.active ? "Desativar" : "Reativar"}</button>
+                <button type="button" className="user-action user-action-warn" disabled={busy===user.id} onClick={(e)=>{e.currentTarget.closest("details")?.removeAttribute("open");deleteUser(user);}}>Excluir acesso</button>
+              </div>
+            </details>
           </div>
         </div>)}
         {users.length===0 && <p>Nenhum usuário adicional cadastrado.</p>}</div>
