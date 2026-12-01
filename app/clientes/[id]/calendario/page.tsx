@@ -15,7 +15,16 @@ export default function AdminClientCalendar(){
  if(loading)return <main className="client-calendar-page"><p>Carregando calendário...</p></main>;
  if(error||!company)return <main className="client-calendar-page"><p className="client-calendar-error">{error||"Empresa não encontrada."}</p><Link href={`/clientes/${id}`}>Voltar à empresa</Link></main>;
  const accent=company.brand_color||"#A47376";
- return <main className="client-calendar-page" style={{"--client-accent":accent,"--client-brand-color":accent} as React.CSSProperties}><section className="client-calendar-content">
+ return <main className="client-calendar-page admin-client-layout" style={{"--client-accent":accent,"--client-brand-color":accent} as React.CSSProperties}><aside className="vyra-sidebar admin-client-sidebar">
+        <Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span><span className="vyra-mark">✦</span></Link>
+        <p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule" />
+        <p className="sidebar-label">ESPAÇO DE TRABALHO</p>
+        <nav className="dashboard-nav">
+          <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
+          <Link className="nav-entry selected" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
+        </nav>
+        <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br />MAIS IMPACTO.</span></div>
+      </aside><section className="client-calendar-content">
  <div className="client-calendar-title-row"><div><p className="client-calendar-kicker">CALENDÁRIO · VISÃO ADMINISTRATIVA</p><h1>{company.name}</h1><p className="client-calendar-subtitle">Agenda de publicações desta empresa.</p></div><Link href={`/clientes/${id}`}>Voltar à empresa</Link></div>
  <div className="client-calendar-controls"><div className="client-calendar-status-key"><span><i className="status-pending"/>Aguardando</span><span><i className="status-changes"/>Ajustes</span><span><i className="status-approved"/>Aprovado</span><span><i className="status-published"/>Publicado</span></div><div className="client-calendar-nav"><button onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>‹</button><button onClick={()=>setMonth(new Date())}>Hoje</button><button onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))}>›</button></div></div>
  <div className="client-calendar-month">{month.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</div>
