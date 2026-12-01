@@ -1209,3 +1209,39 @@ button.briefing-print-button:hover{
 button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent);outline-offset:3px}
 @media print{button.briefing-print-button{display:none!important}}
 
+/* Rolagem independente também na visão dos clientes */
+@media(min-width:901px){
+  .client-briefing-layout{
+    align-items:stretch;
+    grid-template-columns:minmax(220px,280px) minmax(0,1fr);
+  }
+  .client-briefing-layout>.client-briefing-list{
+    position:sticky;
+    top:18px;
+    height:calc(100vh - 250px);
+    max-height:calc(100vh - 250px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    align-content:start;
+    padding-right:7px;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#67447e #100e15;
+  }
+  .client-briefing-layout>.client-briefing-document{
+    height:calc(100vh - 250px);
+    max-height:calc(100vh - 250px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#67447e #100e15;
+  }
+  .client-briefing-layout>.client-briefing-list::-webkit-scrollbar,
+  .client-briefing-layout>.client-briefing-document::-webkit-scrollbar{width:7px}
+  .client-briefing-layout>.client-briefing-list::-webkit-scrollbar-track,
+  .client-briefing-layout>.client-briefing-document::-webkit-scrollbar-track{background:#100e15}
+  .client-briefing-layout>.client-briefing-list::-webkit-scrollbar-thumb,
+  .client-briefing-layout>.client-briefing-document::-webkit-scrollbar-thumb{background:#67447e;border-radius:10px}
+}
+
