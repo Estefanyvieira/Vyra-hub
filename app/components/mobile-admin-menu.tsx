@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,6 +19,14 @@ const modules = [
 export default function MobileAdminMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [calendarActive, setCalendarActive] = useState(false);
+
+  useEffect(() => {
+    const syncCalendarHash = () => setCalendarActive(window.location.hash === "#calendario-geral");
+    syncCalendarHash();
+    window.addEventListener("hashchange", syncCalendarHash);
+    return () => window.removeEventListener("hashchange", syncCalendarHash);
+  }, [pathname]);
   if (!pathname || pathname === "/" || pathname.startsWith("/login") || pathname === "/cliente" || pathname.startsWith("/cliente/") || pathname.startsWith("/reset-password")) return null;
 
   return (
@@ -42,11 +50,16 @@ export default function MobileAdminMenu() {
           <button className="mobile-admin-backdrop" aria-label="Fechar menu" onClick={() => setOpen(false)} />
           <nav className="mobile-admin-drawer" aria-label="Módulos administrativos">
             <p>ESPAÇO DE TRABALHO</p>
-            {modules.map(item => (
-              <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/")) ? "mobile-admin-link active" : "mobile-admin-link"}>
-                <span>{item.number}</span>{item.label}{(pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"))) && <i>✦</i>}
-              </Link>
-            ))}
+            {modules.map(item => {
+              const active = item.href === "/conteudo#calendario-geral"
+                ? pathname === "/conteudo" && calendarActive
+                : pathname === item.href || (item.href !== "/dashboard" && item.href !== "/conteudo" && pathname.startsWith(item.href + "/")) || (item.href === "/conteudo" && pathname === "/conteudo" && !calendarActive);
+              return (
+                <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={active ? "mobile-admin-link active" : "mobile-admin-link"}>
+                  <span>{item.number}</span>{item.label}{active && <i>✦</i>}
+                </Link>
+              );
+            })}
             <div className="mobile-admin-signature">✦ <span>MENOS DO MESMO.<br />MAIS IMPACTO.</span></div>
           </nav>
         </>
