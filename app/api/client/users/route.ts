@@ -75,6 +75,34 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ success: true, message: "Novo acesso criado com sucesso." });
 }
 
+
+export async function DELETE(request: NextRequest) {
+  let auth: Awaited<ReturnType<typeof authorize>>;
+  try { auth = await authorize(request); } catch (e) { return fail(e instanceof Error ? e.message : "Erro de configuração.", 500); }
+  if ("error" in auth) return auth.error;
+  let body: { userId?: unknown };
+  try { body = await request.json(); } catch { return fail("Os dados enviados são inválidos.", 400); }
+  const userId = typeof body.userId === "string" ? body.userId : "";
+  if (!uuidPattern.test(userId)) return fail("Usuário inválido.", 400);
+  // A conta principal nunca pode ser excluída por esta rota. Só permite
+  // remover logins adicionais vinculados à mesma empresa.
+  const { data: target, error: targetError } = await auth.supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", userId)
+    .eq("client_id", auth.clientId)
+    .eq("role", "client")
+    .eq("is_primary", false)
+    .maybeSingle();
+  if (targetError || !target) return fail("Este usuário adicional não pertence à sua empresa ou não pode ser excluído.", 404);
+  const { error: deleteError } = await auth.supabase.auth.admin.deleteUser(userId);
+  if (deleteError) {
+    console.error("[client-users] delete failed", { userId, message: deleteError.message });
+    return fail("Não foi possível excluir este acesso. Nenhuma alteração foi confirmada.", 500);
+  }
+  return NextResponse.json({ success: true, message: "Acesso excluído com sucesso." });
+}
+
 export async function PATCH(request: NextRequest) {
   let auth: Awaited<ReturnType<typeof authorize>>;
   try { auth = await authorize(request); } catch (e) { return fail(e instanceof Error ? e.message : "Erro de configuração.", 500); }
