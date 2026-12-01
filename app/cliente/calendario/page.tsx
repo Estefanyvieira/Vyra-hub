@@ -130,7 +130,7 @@ export default function ClientCalendarPage() {
           const today = date && dateKey(date) === dateKey(new Date());
           return <div key={date ? dateKey(date) : `blank-${index}`} className={`client-calendar-day${date ? "" : " is-empty"}${today ? " is-today" : ""}`}>
             {date && <><span className="client-calendar-day-number">{date.getDate()}</span><div className="client-calendar-day-posts">
-              {dayPosts.map(post => <button key={post.id} className={`client-calendar-post status-${post.status}`} onClick={() => setSelectedPost(post)} title={`Abrir ${post.title}`}>
+              {dayPosts.map(post => <button key={post.id} className={`client-calendar-post status-${post.status} ${((post.format||"").toLowerCase().includes("carrossel"))?"calendar-format-carousel":(["arte","post estático","post estatico","foto","post"].some(v=>(post.format||"").toLowerCase().includes(v)))?"calendar-format-photo":"calendar-format-video"}`} onClick={() => setSelectedPost(post)} title={`Abrir ${post.title}`}>
                 <span>{post.title}</span>{post.media_path && <small>{post.media_type?.startsWith("video/") ? "VÍDEO" : "FOTO"}</small>}
               </button>)}
             </div></>}
