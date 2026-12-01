@@ -2,7 +2,7 @@
 import { useEffect,useMemo,useState } from "react";
 import Link from "next/link";
 import { useParams,useRouter } from "next/navigation";
-import { supabaseBrowser } from "../../../../../supabase";
+import { supabaseBrowser } from "../../../../supabase";
 type Post={id:string;client_id:string;title:string;caption:string|null;format:string|null;scheduled_for:string|null;status:"draft"|"pending"|"approved"|"changes_requested"|"published";media_path:string|null;media_type:string|null;media_name:string|null;media_url?:string|null};
 type Company={id:string;name:string;brand_color:string|null};
 const labels:Record<Post["status"],string>={draft:"Rascunho",pending:"Aguardando aprovação",approved:"Aprovado",changes_requested:"Ajustes solicitados",published:"Publicado"};
