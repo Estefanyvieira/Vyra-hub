@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "../../supabase";
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; brand_color: string | null };
 type BriefingScript = { briefingId: string; briefingTitle: string; videoId: string; title: string; scheduled_for: string; caption: string };
 type Post = {
   id: string;
@@ -91,7 +91,7 @@ export default function ContentPage() {
       const { data: profile } = await supabase.from("profiles").select("role").eq("id", auth.user.id).single();
       if (profile?.role !== "admin") { router.replace(profile?.role === "client" ? "/cliente" : "/login"); return; }
       const [{ data: clientRows, error: clientError }, { data: postRows, error: postError }] = await Promise.all([
-        supabase.from("clients").select("id,name").order("name"),
+        supabase.from("clients").select("id,name,brand_color").order("name"),
         supabase.from("posts").select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name").order("scheduled_for", { ascending: true }),
       ]);
       if (!active) return;
@@ -141,6 +141,11 @@ export default function ContentPage() {
     if(format.includes("carrossel")) return "calendar-event calendar-format-carousel";
     if(["arte","post estático","post estatico","foto","post"].some(v=>format.includes(v))) return "calendar-event calendar-format-photo";
     return "calendar-event calendar-format-video";
+  }
+
+  function calendarPostStyle(post: Post): React.CSSProperties {
+    const brandColor = clients.find(client => client.id === post.client_id)?.brand_color || "#B7A0A2";
+    return { "--client-brand-color": brandColor } as React.CSSProperties;
   }
 
   function selectFormat(value: string) {
@@ -303,7 +308,7 @@ export default function ContentPage() {
               const today = date && dateKey(date) === dateKey(new Date());
               return <div className={`calendar-day${date ? "" : " calendar-day-empty"}${today ? " calendar-day-today" : ""}`} key={key}>
                 {date && <><span className="calendar-day-number">{date.getDate()}</span><div className="calendar-day-events">
-                  {dayPosts.map(post => <div className={calendarPostClass(post)} key={post.id} title={`${post.title} — ${statusLabels[post.status]}`}>
+                  {dayPosts.map(post => <div className={calendarPostClass(post)} key={post.id} style={calendarPostStyle(post)} title={`${post.title} — ${statusLabels[post.status]}`}>
                     <strong>{post.title}</strong><small>{clients.find(client=>client.id===post.client_id)?.name ?? "Cliente"} · {statusLabels[post.status]}</small>
                   </div>)}
                 </div></>}
