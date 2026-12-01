@@ -31,7 +31,9 @@ const statusLabels: Record<Post["status"], string> = {
 export default function ContentPage() {
   const router = useRouter();
   const [clients, setClients] = useState<Client[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);\n  const [briefingScripts, setBriefingScripts] = useState<BriefingScript[]>([]);\n  const [selectedScriptId, setSelectedScriptId] = useState("");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [briefingScripts, setBriefingScripts] = useState<BriefingScript[]>([]);
+  const [selectedScriptId, setSelectedScriptId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -41,7 +43,35 @@ export default function ContentPage() {
   const [scheduledFor, setScheduledFor] = useState("");
   const [clientId, setClientId] = useState("");
   const [mediaFile, setMediaFile] = useState<File | null>(null);
-  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));\n\n  useEffect(() => {\n    let active = true;\n    async function loadBriefingScripts() {\n      setBriefingScripts([]);\n      setSelectedScriptId("");\n      if (!clientId) return;\n      const { data, error } = await supabaseBrowser().from("briefings").select("id,title,content").eq("client_id", clientId).eq("status", "published").order("created_at", { ascending: false });\n      if (!active || error) return;\n      const scripts: BriefingScript[] = [];\n      (data ?? []).forEach((briefing: any) => {\n        const videos = Array.isArray(briefing.content?.videos) ? briefing.content.videos : [];\n        videos.forEach((video: any) => {\n          scripts.push({\n            briefingId: briefing.id,\n            briefingTitle: briefing.title || "Briefing",\n            videoId: video.id,\n            title: video.title || "Roteiro sem título",\n            scheduled_for: video.scheduled_for || "",\n            caption: Array.isArray(video.sections) ? video.sections.map((section: any, index: number) => [section.heading || ("ETAPA " + (index + 1)), section.scene ? "CENA: " + section.scene : "", section.speech ? "FALA: " + section.speech : ""].filter(Boolean).join("\\n")).join("\\n\\n") : ""\n          });\n        });\n      });\n      setBriefingScripts(scripts);\n    }\n    loadBriefingScripts();\n    return () => { active = false; };\n  }, [clientId]);
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+
+  useEffect(() => {
+    let active = true;
+    async function loadBriefingScripts() {
+      setBriefingScripts([]);
+      setSelectedScriptId("");
+      if (!clientId) return;
+      const { data, error } = await supabaseBrowser().from("briefings").select("id,title,content").eq("client_id", clientId).eq("status", "published").order("created_at", { ascending: false });
+      if (!active || error) return;
+      const scripts: BriefingScript[] = [];
+      (data ?? []).forEach((briefing: any) => {
+        const videos = Array.isArray(briefing.content?.videos) ? briefing.content.videos : [];
+        videos.forEach((video: any) => {
+          scripts.push({
+            briefingId: briefing.id,
+            briefingTitle: briefing.title || "Briefing",
+            videoId: video.id,
+            title: video.title || "Roteiro sem título",
+            scheduled_for: video.scheduled_for || "",
+            caption: Array.isArray(video.sections) ? video.sections.map((section: any, index: number) => [section.heading || ("ETAPA " + (index + 1)), section.scene ? "CENA: " + section.scene : "", section.speech ? "FALA: " + section.speech : ""].filter(Boolean).join("\n")).join("\n\n") : ""
+          });
+        });
+      });
+      setBriefingScripts(scripts);
+    }
+    loadBriefingScripts();
+    return () => { active = false; };
+  }, [clientId]);
 
   async function attachSignedUrls(rows: Post[]) {
     const supabase = supabaseBrowser();
@@ -113,7 +143,21 @@ export default function ContentPage() {
     return "calendar-event calendar-format-video";
   }
 
-  function selectFormat(value: string) {\n    setFormat(value);\n    setSelectedScriptId("");\n  }\n\n  function selectBriefingScript(videoId: string) {\n    setSelectedScriptId(videoId);\n    const script = briefingScripts.find(item => item.videoId === videoId);\n    if (!script) return;\n    setTitle(script.title);\n    setCaption(script.caption);\n    setScheduledFor(script.scheduled_for);\n  }\n\n  function chooseFile(file: File | null) {
+  function selectFormat(value: string) {
+    setFormat(value);
+    setSelectedScriptId("");
+  }
+
+  function selectBriefingScript(videoId: string) {
+    setSelectedScriptId(videoId);
+    const script = briefingScripts.find(item => item.videoId === videoId);
+    if (!script) return;
+    setTitle(script.title);
+    setCaption(script.caption);
+    setScheduledFor(script.scheduled_for);
+  }
+
+  function chooseFile(file: File | null) {
     setFeedback("");
     if (!file) { setMediaFile(null); return; }
     const allowed = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "video/webm"];
@@ -142,6 +186,8 @@ export default function ContentPage() {
       format,
       scheduled_for: scheduledFor || null,
       status: scheduledFor ? "pending" : "draft",
+      briefing_id: format === "Reels" ? (briefingScripts.find(item => item.videoId === selectedScriptId)?.briefingId ?? null) : null,
+      briefing_video_id: format === "Reels" ? (selectedScriptId || null) : null,
     }).select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name").single();
     if (error || !data) {
       setFeedback("Não foi possível criar a publicação. Confira os dados e tente novamente.");
@@ -174,7 +220,7 @@ export default function ContentPage() {
     }
 
     setPosts(current => [...current, newPost].sort((a,b) => (a.scheduled_for || "9999").localeCompare(b.scheduled_for || "9999")));
-    setTitle(""); setCaption(""); setScheduledFor(""); setMediaFile(null); setSelectedScriptId("");
+    setTitle(""); setCaption(""); setScheduledFor(""); setMediaFile(null); setSelectedScriptId(""); setSelectedScriptId("");
     const fileInput = document.getElementById("content-media-file") as HTMLInputElement | null;
     if (fileInput) fileInput.value = "";
     setFeedback((scheduledFor ? "Publicação enviada automaticamente para aprovação" : "Publicação salva como rascunho, pois não tem data prevista") + (newPost.media_path ? " com anexo." : "."));
@@ -222,7 +268,8 @@ export default function ContentPage() {
         <form className="user-admin-form" onSubmit={createPost}>
           <label>Empresa<select required value={clientId} onChange={e=>setClientId(e.target.value)}><option value="">Selecione uma empresa</option>{clients.map(client=><option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
           <label>Título da publicação<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex.: 5 erros que prejudicam seus cílios"/></label>
-          <label>Formato<select value={format} onChange={e=>selectFormat(e.target.value)}><option>Reels</option><option>Carrossel</option><option>Post estático</option><option>Stories</option><option>Vídeo</option><option>Outro</option></select></label>\n          {format === "Reels" && <label>Vincular roteiro do briefing<select value={selectedScriptId} onChange={e=>selectBriefingScript(e.target.value)}><option value="">Criar Reels sem vincular roteiro</option>{briefingScripts.map(script=><option key={script.videoId} value={script.videoId}>{script.briefingTitle} · {script.title}</option>)}</select>{briefingScripts.length===0 && <small className="user-form-note">Nenhum roteiro disponibilizado para esta empresa. Publique um briefing para que os roteiros apareçam aqui.</small>}</label>}
+          <label>Formato<select value={format} onChange={e=>selectFormat(e.target.value)}><option>Reels</option><option>Carrossel</option><option>Post estático</option><option>Stories</option><option>Vídeo</option><option>Outro</option></select></label>
+          {format === "Reels" && <label>Vincular roteiro do briefing<select value={selectedScriptId} onChange={e=>selectBriefingScript(e.target.value)}><option value="">Criar Reels sem vincular roteiro</option>{briefingScripts.map(script=><option key={script.videoId} value={script.videoId}>{script.briefingTitle} · {script.title}</option>)}</select>{briefingScripts.length===0 && <small className="user-form-note">Nenhum roteiro disponibilizado para esta empresa. Publique um briefing para que os roteiros apareçam aqui.</small>}</label>}
           <label>Data prevista<input type="date" value={scheduledFor} onChange={e=>setScheduledFor(e.target.value)}/></label>
           <label>Legenda / briefing<textarea rows={4} value={caption} onChange={e=>setCaption(e.target.value)} placeholder="Escreva a legenda ou orientações da publicação."/></label>
           <label>Anexar foto ou vídeo<input id="content-media-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" onChange={e=>chooseFile(e.target.files?.[0] ?? null)}/></label>
