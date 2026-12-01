@@ -19,7 +19,8 @@ async function authorize(request: NextRequest) {
   const { data: profile, error: profileError } = await supabase.from("profiles").select("id, role, client_id, is_primary, created_at").eq("id", data.user.id).maybeSingle();
   if (profileError) {
     console.error("[client-users] profile lookup failed", { authUserId: data.user.id, code: profileError.code, message: profileError.message });
-    return { error: fail("Não foi possível consultar o perfil da conta autenticada. Tente novamente mais tarde.", 500) };
+    const diagnostic = [profileError.code, profileError.message].filter(Boolean).join(" — ");
+    return { error: fail(`Falha ao consultar o perfil (${diagnostic || "sem detalhes retornados"}). ID autenticado: ${data.user.id}`, 500) };
   }
   // Somente o acesso criado pela administração da VYRA como principal pode
   // gerenciar os logins adicionais. Nunca inferir o principal pela data de criação.
