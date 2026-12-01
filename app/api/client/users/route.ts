@@ -17,10 +17,21 @@ async function authorize(request: NextRequest) {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) return { error: fail("Sua sessão expirou. Entre novamente.", 401) };
   const { data: profile, error: profileError } = await supabase.from("profiles").select("id, role, client_id, is_primary, created_at").eq("id", data.user.id).maybeSingle();
+  if (profileError) {
+    console.error("[client-users] profile lookup failed", { authUserId: data.user.id, code: profileError.code, message: profileError.message });
+    return { error: fail("Não foi possível consultar o perfil da conta autenticada. Tente novamente mais tarde.", 500) };
+  }
   // Somente o acesso criado pela administração da VYRA como principal pode
   // gerenciar os logins adicionais. Nunca inferir o principal pela data de criação.
-  if (profileError || profile?.role !== "client" || !profile.client_id || profile.is_primary !== true) {
-    return { error: fail("Acesso não autorizado.", 403) };
+  if (!profile || profile.role !== "client" || !profile.client_id || profile.is_primary !== true) {
+    console.error("[client-users] authorization mismatch", {
+      authUserId: data.user.id,
+      profileFound: !!profile,
+      role: profile?.role ?? null,
+      clientIdPresent: !!profile?.client_id,
+      isPrimary: profile?.is_primary ?? null
+    });
+    return { error: fail(`Acesso não autorizado. ID da conta autenticada: ${data.user.id}`, 403) };
   }
   return { supabase, clientId: profile.client_id };
 }
