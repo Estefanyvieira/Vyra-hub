@@ -2,7 +2,7 @@
 import { useEffect,useState } from "react";
 import Link from "next/link";
 import { useParams,useRouter } from "next/navigation";
-import { supabaseBrowser } from "../../../../../supabase";
+import { supabaseBrowser } from "../../../../supabase";
 type Delivery={id:string;title:string;file_path:string|null;created_at:string;url?:string|null};
 type Company={name:string};
 export default function AdminClientFiles(){
