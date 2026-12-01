@@ -254,7 +254,7 @@ export default function ContentPage() {
       <nav className="dashboard-nav" aria-label="Navegação administrativa">
           <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
           <Link className="nav-entry" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-          <Link className="nav-entry selected" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span><svg className="nav-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 24.8 15.2 38.5 20 24.8 24.8 20 38.5 15.2 24.8 1.5 20 15.2 15.2 20 1.5Z" fill="currentColor" /></svg></Link>
+          <Link className="nav-entry selected" href="/conteudo"><span className="nav-number">03</span><span className="nav-name">Conteúdo</span><svg className="nav-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 24.8 15.2 38.5 20 24.8 24.8 20 38.5 15.2 24.8 1.5 20 15.2 15.2 20 1.5Z" fill="currentColor" /></svg></Link><Link className="nav-entry" href="/conteudo#calendario-geral"><span className="nav-number">04</span><span className="nav-name">Calendário geral</span></Link>
           <Link className="nav-entry" href="/aprovacoes"><span className="nav-number">04</span><span className="nav-name">Aprovações</span></Link>
           <Link className="nav-entry" href="/arquivos"><span className="nav-number">05</span><span className="nav-name">Arquivos</span></Link>
           <Link className="nav-entry" href="/financeiro"><span className="nav-number">06</span><span className="nav-name">Financeiro</span></Link>
@@ -284,7 +284,7 @@ export default function ContentPage() {
           <button className="button" disabled={saving || clients.length===0}>{saving ? "Salvando..." : "Cadastrar publicação"}</button>
         </form>
         <div className="dashboard-section-heading"><div><p className="section-index">02 — CALENDÁRIO GERAL DA VYRA</p><h2>Agenda de todos os clientes<span>.</span></h2><p className="hero-description">Todas as publicações reunidas por data, para você acompanhar a operação completa da agência.</p></div></div>
-        <div className="editorial-calendar">
+        <div id="calendario-geral" className="editorial-calendar">
           <div className="calendar-heading">
             <div><p className="section-index">AGENDA DE POSTAGENS</p><h3>{calendarMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</h3></div>
             <div className="calendar-navigation">
