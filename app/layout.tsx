@@ -1,10 +1,10 @@
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../styles.css";
 import MobileAdminMenu from "./components/mobile-admin-menu";
 import PwaRegister from "./components/pwa-register";
 
-export const metadata: Metadata = {
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };\n\nexport const metadata: Metadata = {
   title: "VYRA HUB | VYRA Mídia",
   description: "Central de relacionamento e gestão de projetos da VYRA Mídia.",
   manifest: "/manifest.webmanifest",
