@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 
 const modules = [
   { number: "01", label: "Visão geral", href: "/dashboard" },
-  { number: "02", label: "Clientes", href: "/clientes" },
-  { number: "03", label: "Conteúdo", href: "/conteudo" },
-  { number: "04", label: "Calendário geral", href: "/conteudo#calendario-geral" },
+  { number: "02", label: "Calendário geral", href: "/conteudo#calendario-geral" },
+  { number: "03", label: "Clientes", href: "/clientes" },
+  { number: "04", label: "Conteúdo", href: "/conteudo" },
   { number: "05", label: "Aprovações", href: "/aprovacoes" },
   { number: "06", label: "Arquivos", href: "/arquivos" },
   { number: "07", label: "Financeiro dos clientes", href: "/financeiro" },
