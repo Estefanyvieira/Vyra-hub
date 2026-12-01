@@ -1245,3 +1245,44 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
   .client-briefing-layout>.client-briefing-document::-webkit-scrollbar-thumb{background:#67447e;border-radius:10px}
 }
 
+
+
+/* Cores editoriais por formato: vídeo, foto única e carrossel */
+.calendar-format-video{--calendar-format-color:#8050b5}
+.calendar-format-photo{--calendar-format-color:#27877f}
+.calendar-format-carousel{--calendar-format-color:#bd713f}
+.calendar-event.calendar-format-video,
+.calendar-event.calendar-format-photo,
+.calendar-event.calendar-format-carousel{
+  background:color-mix(in srgb,var(--calendar-format-color) 24%,#17121d)!important;
+  border-left:3px solid var(--calendar-format-color)!important;
+  color:#fff!important;
+}
+.calendar-event.calendar-format-video strong,
+.calendar-event.calendar-format-photo strong,
+.calendar-event.calendar-format-carousel strong{color:#fff!important}
+.calendar-legend .legend-dot.calendar-format-video,
+.calendar-legend .legend-dot.calendar-format-photo,
+.calendar-legend .legend-dot.calendar-format-carousel,
+.client-calendar-status-key i.calendar-format-video,
+.client-calendar-status-key i.calendar-format-photo,
+.client-calendar-status-key i.calendar-format-carousel{
+  display:inline-block;width:9px;height:9px;min-width:9px;border-radius:50%;
+  background:var(--calendar-format-color)!important;
+}
+.client-calendar-post.calendar-format-video,
+.client-calendar-post.calendar-format-photo,
+.client-calendar-post.calendar-format-carousel{
+  background:color-mix(in srgb,var(--calendar-format-color) 24%,#17121d)!important;
+  border-left:3px solid var(--calendar-format-color)!important;
+  color:#fff!important;
+}
+.client-calendar-post.calendar-format-video span,
+.client-calendar-post.calendar-format-photo span,
+.client-calendar-post.calendar-format-carousel span{color:#fff!important}
+.briefing-schedule-field{display:grid;gap:7px;min-width:145px;color:#cfc3d7;font:700 8px 'Montserrat',sans-serif;letter-spacing:.12em}
+.briefing-schedule-field input,.briefing-schedule-field select{
+  width:100%;min-height:38px;padding:9px 10px;background:#120e17;border:1px solid #493653;border-radius:4px;color:#f5effa;font:500 11px 'Montserrat',sans-serif;letter-spacing:0
+}
+.briefing-schedule-field input:focus,.briefing-schedule-field select:focus{outline:1px solid #b36cff;border-color:#b36cff}
+@media(max-width:900px){.briefing-schedule-field{min-width:0;width:100%;margin-top:10px}}
