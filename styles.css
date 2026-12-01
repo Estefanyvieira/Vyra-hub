@@ -1065,3 +1065,23 @@ button,input,textarea{font:inherit}
 .vyra-portfolio-brand .client-service-cta{border-color:#b36cff;color:#d9c4f5}
 .vyra-portfolio-brand .client-portfolio-signature>span{color:#b36cff}
 .vyra-portfolio-brand .client-portfolio-signature small{color:#bca9ce}
+
+
+/* Menu compacto de ações dos usuários da empresa */
+.user-row-manage{flex-wrap:nowrap}
+.user-row-manage>.user-index{flex:0 0 28px}
+.user-row-manage>.user-status{flex:0 0 auto}
+.user-row-manage>.user-actions{flex:0 0 auto;width:auto;margin-left:auto}
+.user-actions-menu{position:relative}
+.user-actions-menu>summary{width:38px;height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;list-style:none;border:1px solid #49345d;border-radius:6px;background:#211b29;cursor:pointer}
+.user-actions-menu>summary::-webkit-details-marker{display:none}
+.user-actions-menu>summary span{display:block;width:17px;height:2px;border-radius:2px;background:#d9b8f5;transition:transform .18s,opacity .18s}
+.user-actions-menu[open]>summary{border-color:var(--purple);background:#2a1d36}
+.user-actions-dropdown{position:absolute;right:0;top:calc(100% + 7px);z-index:30;min-width:170px;padding:6px;display:grid;gap:4px;background:#17121e;border:1px solid #49345d;border-radius:7px;box-shadow:0 12px 30px #0009}
+.user-actions-dropdown .user-action{width:100%;padding:10px 12px;text-align:left;font-size:9px;background:transparent;border-color:transparent}
+.user-actions-dropdown .user-action:hover{background:#2a2034;border-color:#624879}
+@media(max-width:600px){
+  .user-row-manage{flex-wrap:wrap}
+  .user-row-manage>.user-actions{margin-left:auto}
+  .user-actions-dropdown{right:0}
+}
