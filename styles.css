@@ -1146,3 +1146,40 @@ button,input,textarea{font:inherit}
   .briefing-admin-mobile-screen .briefing-save-actions{display:grid;grid-template-columns:1fr;gap:10px}
   .briefing-admin-mobile-screen .briefing-save-actions button{width:100%}
 }
+
+/* Rolagem independente no desktop: lista de roteiros e editor */
+@media(min-width:901px){
+  .briefing-admin-layout{
+    align-items:stretch;
+    grid-template-columns:minmax(220px,280px) minmax(0,1fr);
+  }
+  .briefing-admin-layout>.briefing-list{
+    position:sticky;
+    top:18px;
+    height:calc(100vh - 220px);
+    max-height:calc(100vh - 220px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    align-content:start;
+    padding-right:7px;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#67447e #100e15;
+  }
+  .briefing-admin-layout>.briefing-editor{
+    height:calc(100vh - 220px);
+    max-height:calc(100vh - 220px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#67447e #100e15;
+  }
+  .briefing-admin-layout>.briefing-list::-webkit-scrollbar,
+  .briefing-admin-layout>.briefing-editor::-webkit-scrollbar{width:7px}
+  .briefing-admin-layout>.briefing-list::-webkit-scrollbar-track,
+  .briefing-admin-layout>.briefing-editor::-webkit-scrollbar-track{background:#100e15}
+  .briefing-admin-layout>.briefing-list::-webkit-scrollbar-thumb,
+  .briefing-admin-layout>.briefing-editor::-webkit-scrollbar-thumb{background:#67447e;border-radius:10px}
+}
+
