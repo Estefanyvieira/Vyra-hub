@@ -19,10 +19,26 @@ export default function AdminClientCalendar(){
         <Link className="vyra-wordmark" href="/dashboard">VYRA<span>.</span><span className="vyra-mark">✦</span></Link>
         <p className="sidebar-kicker">MÍDIA · HUB</p><div className="sidebar-rule" />
         <p className="sidebar-label">ESPAÇO DE TRABALHO</p>
-        <nav className="dashboard-nav">
-          <Link className="nav-entry" href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
-          <Link className="nav-entry selected" href="/clientes"><span className="nav-number">02</span><span className="nav-name">Clientes</span></Link>
-        </nav>
+        <nav className="dashboard-nav" aria-label="Navegação administrativa">
+<Link className={"nav-entry"} href="/dashboard"><span className="nav-number">01</span><span className="nav-name">Visão geral</span></Link>
+<Link className={"nav-entry"} href="/conteudo#calendario-geral"><span className="nav-number">02</span><span className="nav-name">Calendário geral</span></Link>
+<Link className={"nav-entry selected"} href="/clientes"><span className="nav-number">03</span><span className="nav-name">Clientes</span><span className="nav-star">✦</span></Link>
+<Link className={"nav-entry"} href="/conteudo"><span className="nav-number">04</span><span className="nav-name">Conteúdo</span></Link>
+<Link className={"nav-entry"} href="/aprovacoes"><span className="nav-number">05</span><span className="nav-name">Aprovações</span></Link>
+<Link className={"nav-entry"} href="/arquivos"><span className="nav-number">06</span><span className="nav-name">Arquivos</span></Link>
+<Link className={"nav-entry"} href="/financeiro"><span className="nav-number">07</span><span className="nav-name">Financeiro dos clientes</span></Link>
+<Link className={"nav-entry"} href="/portfolio"><span className="nav-number">08</span><span className="nav-name">Portfólio VYRA</span></Link>
+<Link className={"nav-entry"} href="/financeiro-vyra"><span className="nav-number">09</span><span className="nav-name">Financeiro VYRA</span></Link>
+</nav>
+<p className="sidebar-label client-sidebar-subtitle">EMPRESA SELECIONADA</p>
+<nav className="dashboard-nav client-company-nav" aria-label="Módulos da empresa selecionada">
+<Link className={"nav-entry"} href={`/clientes/${id}`}><span className="nav-number">01</span><span className="nav-name">Visão geral da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/briefings`}><span className="nav-number">02</span><span className="nav-name">Briefings</span></Link>
+<Link className={"nav-entry selected"} href={`/clientes/${id}/calendario`}><span className="nav-number">03</span><span className="nav-name">Calendário da empresa</span><span className="nav-star">✦</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/aprovacoes`}><span className="nav-number">04</span><span className="nav-name">Aprovações da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/arquivos`}><span className="nav-number">05</span><span className="nav-name">Arquivos da empresa</span></Link>
+<Link className={"nav-entry"} href={`/clientes/${id}/usuarios`}><span className="nav-number">06</span><span className="nav-name">Gerenciar usuários</span></Link>
+</nav>
         <div className="sidebar-signature"><span>✦</span><span>MENOS DO MESMO.<br />MAIS IMPACTO.</span></div>
       </aside><section className="client-calendar-content">
  <div className="client-calendar-title-row"><div><p className="client-calendar-kicker">CALENDÁRIO · VISÃO ADMINISTRATIVA</p><h1>{company.name}</h1><p className="client-calendar-subtitle">Agenda de publicações desta empresa.</p></div><Link href={`/clientes/${id}`}>Voltar à empresa</Link></div>
