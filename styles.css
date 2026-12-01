@@ -1247,10 +1247,10 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
 
 
 
-/* Cores editoriais por formato: vídeo, foto única e carrossel */
-.calendar-format-video{--calendar-format-color:#8050b5}
-.calendar-format-photo{--calendar-format-color:#27877f}
-.calendar-format-carousel{--calendar-format-color:#bd713f}
+/* Variações da cor principal de cada marca para diferenciar os formatos */
+.calendar-format-video{--calendar-format-color:var(--client-brand-color,#8050b5)}
+.calendar-format-photo{--calendar-format-color:color-mix(in srgb,var(--client-brand-color,#8050b5) 68%,white)}
+.calendar-format-carousel{--calendar-format-color:color-mix(in srgb,var(--client-brand-color,#8050b5) 58%,#21172b)}
 .calendar-event.calendar-format-video,
 .calendar-event.calendar-format-photo,
 .calendar-event.calendar-format-carousel{
