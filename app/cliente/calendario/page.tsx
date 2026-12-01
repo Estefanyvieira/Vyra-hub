@@ -107,7 +107,7 @@ export default function ClientCalendarPage() {
   if (error || !client) return <main className="client-calendar-page"><p className="client-calendar-error">{error || "Não foi possível carregar o calendário."}</p><Link href="/cliente">Voltar ao espaço da empresa</Link></main>;
 
   const accent = client.brand_color || "#A47376";
-  return <main className="client-calendar-page" style={{ "--client-accent": accent } as React.CSSProperties}>
+  return <main className="client-calendar-page" style={{ "--client-accent": accent, "--client-brand-color": accent } as React.CSSProperties}>
     <section className="client-calendar-content">
       <div className="client-calendar-title-row">
         <div><p className="client-calendar-kicker">PLANEJAMENTO DE CONTEÚDO</p><h1>{client.name}</h1><p className="client-calendar-subtitle">Seu conteúdo, organizado em um só lugar.</p></div>
