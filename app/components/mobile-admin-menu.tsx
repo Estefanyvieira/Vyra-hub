@@ -8,11 +8,12 @@ const modules = [
   { number: "01", label: "Visão geral", href: "/dashboard" },
   { number: "02", label: "Clientes", href: "/clientes" },
   { number: "03", label: "Conteúdo", href: "/conteudo" },
-  { number: "04", label: "Aprovações", href: "/aprovacoes" },
-  { number: "05", label: "Arquivos", href: "/arquivos" },
-  { number: "06", label: "Financeiro dos clientes", href: "/financeiro" },
-  { number: "07", label: "Portfólio VYRA", href: "/portfolio" },
-  { number: "08", label: "Financeiro VYRA", href: "/financeiro-vyra" },
+  { number: "04", label: "Calendário geral", href: "/conteudo#calendario-geral" },
+  { number: "05", label: "Aprovações", href: "/aprovacoes" },
+  { number: "06", label: "Arquivos", href: "/arquivos" },
+  { number: "07", label: "Financeiro dos clientes", href: "/financeiro" },
+  { number: "08", label: "Portfólio VYRA", href: "/portfolio" },
+  { number: "09", label: "Financeiro VYRA", href: "/financeiro-vyra" },
 ];
 
 export default function MobileAdminMenu() {
