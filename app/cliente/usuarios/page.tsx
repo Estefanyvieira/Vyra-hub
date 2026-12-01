@@ -107,6 +107,30 @@ export default function CompanyUsersPage() {
     finally { setBusy(""); }
   }
 
+
+  async function deleteUser(user: UserRow) {
+    const confirmed = window.confirm(`Deseja excluir permanentemente o acesso de ${user.full_name} ( ${user.email} )? Essa pessoa perderá o acesso à empresa.`);
+    if (!confirmed) return;
+    setBusy(user.id); setError(""); setMessage("");
+    try {
+      const accessToken = await token();
+      const response = await fetch("/api/client/users", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ userId: user.id })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Não foi possível excluir o acesso.");
+      setEditing(null); setResetting(null);
+      setMessage(result.message || "Acesso excluído com sucesso.");
+      await loadUsers();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível excluir o acesso.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function signOut() { await supabaseBrowser().auth.signOut(); router.replace("/login"); }
 
   if (loading) return <main className="client-brand-loading"><p>Carregando acessos...</p></main>;
@@ -142,6 +166,7 @@ export default function CompanyUsersPage() {
             <button type="button" className="user-action" onClick={()=>{setEditing(user);setEditName(user.full_name);setEditEmail(user.email);setResetting(null);}}>Editar</button>
             <button type="button" className="user-action" onClick={()=>{setResetting(user);setNewPassword("");setEditing(null);}}>Redefinir senha</button>
             <button type="button" className="user-action user-action-warn" disabled={busy===user.id} onClick={()=>toggle(user)}>{busy===user.id ? "Aguarde..." : user.active ? "Desativar" : "Reativar"}</button>
+            <button type="button" className="user-action user-action-warn" disabled={busy===user.id} onClick={()=>deleteUser(user)}>{busy===user.id ? "Aguarde..." : "Excluir acesso"}</button>
           </div>
         </div>)}
         {users.length===0 && <p>Nenhum usuário adicional cadastrado.</p>}</div>
