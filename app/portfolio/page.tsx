@@ -79,7 +79,7 @@ export default function AdminPortfolioPage() {
  async function reorderService(categoryName:string,serviceId:string,targetIndex:number){
   const group=services.filter(s=>(s.category||"Outros").trim()===categoryName).sort((x,y)=>(x.display_order??0)-(y.display_order??0));
   const fromIndex=group.findIndex(s=>s.id===serviceId);if(fromIndex<0)return;
-  const next=[...group];const [moved]=next.splice(fromIndex,0); 
+  const next=[...group];
   const [item]=next.splice(fromIndex,1);next.splice(Math.max(0,Math.min(targetIndex,next.length)),0,item);
   const reordered=next.map((s,index)=>({...s,display_order:index}));
   setServices(current=>{const others=current.filter(s=>(s.category||"Outros").trim()!==categoryName);return [...others,...reordered].sort((x,y)=>(x.display_order??0)-(y.display_order??0));});
