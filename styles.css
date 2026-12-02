@@ -1443,3 +1443,8 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
 .portfolio-creation-note-editor{margin-top:24px}
 @media(max-width:800px){.portfolio-creation-editor-item{grid-template-columns:1fr 1fr}.portfolio-creation-editor-item>button{justify-self:start}}
 @media(max-width:520px){.portfolio-creation-editor-item{grid-template-columns:1fr}}
+
+
+/* Padroniza o título de criação de posts com o título dos pacotes de fotografia */
+.portfolio-creation-section .portfolio-photo-packages-heading h2{margin:7px 0;color:#fff;font:400 27px 'DM Serif Display',Georgia,serif}
+.portfolio-creation-section .portfolio-photo-packages-heading>p:last-child{margin:0;color:#aaa0b4;font:400 12px/1.7 'Montserrat',sans-serif}
