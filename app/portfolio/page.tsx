@@ -26,7 +26,7 @@ export default function AdminPortfolioPage() {
 
  async function loadList(){
   const sb=supabaseBrowser(); const {data,error}=await sb.from("services").select("*").order("display_order").order("created_at",{ascending:false});
-  if(error) throw error; const list=(data||[]) as Service[]; setServices(list); setCategoryNotes(Object.fromEntries(list.map(s=>[(s.category||"Outros").trim(),s.general_observations||""]).filter(([key])=>String(key).toLowerCase()==="sessão de fotos")));
+  if(error) throw error; const list=(data||[]) as Service[]; setServices(list); setCategoryNotes(Object.fromEntries(list.filter(s=>(s.category||"Outros").trim().toLowerCase()==="sessão de fotos").map(s=>[(s.category||"Outros").trim(),s.general_observations||""] as [string,string])));
   const ids=list.map(s=>s.id);
   const {data:itemRows,error:itemError}=ids.length?await sb.from("service_items").select("*").in("service_id",ids).order("display_order"):{data:[],error:null};
   if(itemError) throw itemError;
