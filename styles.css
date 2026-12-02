@@ -917,6 +917,8 @@ button,input,textarea{font:inherit}
 .admin-portfolio-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:25px 0 12px;padding:14px 0;border-top:1px solid #403047;border-bottom:1px solid #403047}
 .admin-portfolio-toolbar>span{color:#c49bff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.16em}
 .admin-portfolio-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.portfolio-category-observations{margin:18px 0 24px;padding:20px;border:1px solid rgba(183,130,255,.32);background:rgba(183,130,255,.055);display:grid;gap:12px}.portfolio-category-observations label{display:grid;gap:10px;font-size:10px;letter-spacing:.14em;color:#c58aff}.portfolio-category-observations textarea{width:100%;min-height:105px;padding:14px;border:1px solid rgba(183,130,255,.28);border-radius:8px;background:#17131d;color:#f7f2fa;font:inherit;letter-spacing:normal;resize:vertical}.portfolio-category-observations-client{display:block;color:inherit}.portfolio-category-observations-client .portfolio-category-observations-label{margin:0 0 9px;color:#c58aff;font-size:10px;letter-spacing:.16em}.portfolio-category-observations-client>p:last-child{margin:0;white-space:pre-wrap;line-height:1.7}
 .portfolio-admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.portfolio-admin-card-head .portfolio-admin-status{margin:0}.portfolio-admin-card-head .admin-portfolio-actions{margin-left:auto}.portfolio-admin-card-head .briefing-secondary,.portfolio-admin-card-head .briefing-danger{min-height:34px;padding:9px 13px;font-size:9px}
 @media(max-width:600px){.admin-portfolio-preview{padding:14px}.admin-portfolio-toolbar{align-items:flex-start;flex-direction:column}}
 
