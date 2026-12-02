@@ -17,12 +17,12 @@ function Price({price,label,oldPrice,promo}:{price:number|null;label:string|null
 }
 
 export default function ClientPortfolioPage(){
- const [services,setServices]=useState<Service[]>([]);const [items,setItems]=useState<Topic[]>([]);const [images,setImages]=useState<Image[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
+ const [services,setServices]=useState<Service[]>([]);const [additionalServices,setAdditionalServices]=useState<AdditionalService[]>([]);const [items,setItems]=useState<Topic[]>([]);const [images,setImages]=useState<Image[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  useEffect(()=>{let alive=true;(async()=>{
   const sb=supabaseBrowser();
   const {data:serviceRows,error:se}=await sb.from("services").select("id,name,general_observations,description,introduction,specifications,additional_services,category,price,price_label,promo_original_price,promo_price").eq("active",true).eq("is_portfolio_visible",true).order("display_order");
   if(se){if(alive){setError("Não foi possível carregar o portfólio neste momento.");setLoading(false);}return;}
-  const serviceList=(serviceRows||[]) as Service[];const ids=serviceList.map(s=>s.id);
+  const serviceList=(serviceRows||[]) as Service[];const ids=serviceList.map(s=>s.id);\n  // Serviços adicionais são globais: buscar sem os filtros de exibição dos serviços principais.\n  const {data:extraRows}=await sb.from("services").select("additional_services").order("display_order");\n  const extraList=(extraRows||[]).map((row:any)=>row.additional_services).find((list:any)=>Array.isArray(list)&&list.some((item:any)=>item?.name?.trim()||item?.price?.trim()))||serviceList.find(s=>Array.isArray(s.additional_services)&&s.additional_services.some(item=>item.name?.trim()||item.price?.trim()))?.additional_services||[];
   const {data:itemRows,error:ie}=ids.length?await sb.from("service_items").select("*").in("service_id",ids).order("display_order"):{data:[],error:null};
   if(ie){if(alive){setError("Não foi possível carregar todos os detalhes do portfólio.");setLoading(false);}return;}
   const nestedIds=(itemRows||[]).map((t:any)=>t.id);
@@ -37,7 +37,7 @@ export default function ClientPortfolioPage(){
   }));
   const failedImages=signedResults.filter((im:any)=>!im.url);
   if(!alive)return;
-  setServices(serviceList);setItems((itemRows||[]) as Topic[]);setImages(signedResults);
+  setServices(serviceList);setAdditionalServices(extraList as AdditionalService[]);setItems((itemRows||[]) as Topic[]);setImages(signedResults);
   if(allImages.length===0){
    console.warn("[VYRA PORTFÓLIO] Nenhum registro de imagem encontrado.",{serviceIds:ids,itemIds:nestedIds});
   }else if(failedImages.length>0){
