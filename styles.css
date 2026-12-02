@@ -917,6 +917,7 @@ button,input,textarea{font:inherit}
 .admin-portfolio-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:25px 0 12px;padding:14px 0;border-top:1px solid #403047;border-bottom:1px solid #403047}
 .admin-portfolio-toolbar>span{color:#c49bff;font:700 8px 'Montserrat',sans-serif;letter-spacing:.16em}
 .admin-portfolio-actions{display:flex;gap:8px;flex-wrap:wrap}
+.portfolio-admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.portfolio-admin-card-head .portfolio-admin-status{margin:0}.portfolio-admin-card-head .admin-portfolio-actions{margin-left:auto}.portfolio-admin-card-head .briefing-secondary,.portfolio-admin-card-head .briefing-danger{min-height:34px;padding:9px 13px;font-size:9px}
 @media(max-width:600px){.admin-portfolio-preview{padding:14px}.admin-portfolio-toolbar{align-items:flex-start;flex-direction:column}}
 
 /* Portfólio organizado por serviço principal e modalidades */
