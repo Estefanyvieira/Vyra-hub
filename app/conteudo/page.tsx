@@ -204,7 +204,7 @@ export default function ContentPage() {
       status: scheduledFor ? "pending" : "draft",
       briefing_id: format === "Reels" ? (briefingScripts.find(item => item.videoId === selectedScriptId)?.briefingId ?? null) : null,
       briefing_video_id: format === "Reels" ? (selectedScriptId || null) : null,
-    }).select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name").single();
+    }).select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name,briefing_id,briefing_video_id").single();
     if (error || !data) {
       setFeedback("Não foi possível criar a publicação. Confira os dados e tente novamente.");
       setSaving(false);
