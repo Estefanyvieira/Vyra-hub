@@ -1405,3 +1405,17 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
 .client-portfolio-additional-services li{display:flex;align-items:baseline;justify-content:space-between;gap:18px;color:#eee;font:500 12px/1.6 'Montserrat',sans-serif}
 .client-portfolio-additional-services li strong{flex:0 0 auto;color:#fff;font-weight:700}
 @media(max-width:600px){.portfolio-additional-row{grid-template-columns:1fr}.portfolio-additional-row button{justify-self:start}.client-portfolio-additional-services li{gap:10px}}
+
+
+/* Pacotes de fotografia no portfólio */
+.portfolio-photo-packages{margin:30px 0 24px;padding:26px;border:1px solid rgba(184,117,255,.3);border-radius:12px;background:linear-gradient(145deg,rgba(184,117,255,.09),rgba(13,11,17,.96))}
+.portfolio-photo-packages-heading{margin-bottom:20px}
+.portfolio-photo-packages-heading h2{margin:7px 0;color:#fff;font:400 27px 'DM Serif Display',Georgia,serif}
+.portfolio-photo-packages-heading>p:last-child{margin:0;color:#aaa0b4;font:400 12px/1.7 'Montserrat',sans-serif}
+.portfolio-photo-packages-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.portfolio-photo-packages-grid article{position:relative;min-width:0;padding:20px 18px;border:1px solid #382b43;border-radius:9px;background:rgba(10,9,13,.78)}
+.portfolio-photo-packages-grid article>span{color:#b875ff;font:700 9px 'Montserrat',sans-serif;letter-spacing:.15em}
+.portfolio-photo-packages-grid h3{margin:12px 0 8px;color:#fff;font:500 20px 'DM Serif Display',Georgia,serif}
+.portfolio-photo-packages-grid strong{display:block;color:#d4aaff;font:700 13px 'Montserrat',sans-serif}
+.portfolio-photo-packages-grid article p{margin:10px 0 0;color:#bdb4c4;font:400 11px/1.7 'Montserrat',sans-serif}
+@media(max-width:700px){.portfolio-photo-packages{padding:19px}.portfolio-photo-packages-grid{grid-template-columns:1fr}.portfolio-photo-packages-grid article{padding:17px}}
