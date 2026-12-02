@@ -37,6 +37,7 @@ export default function ClientApprovalsPage() {
   const [busyPost, setBusyPost] = useState("");
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
+  const [brandName, setBrandName] = useState("sua marca");
 
   useEffect(() => {
     const blockContextMenu = (event: MouseEvent) => event.preventDefault();
@@ -58,6 +59,8 @@ export default function ClientApprovalsPage() {
         if (profileError || !profile) throw new Error("Não foi possível identificar seu acesso.");
         if (profile.role === "admin") { router.replace("/dashboard"); return; }
         if (profile.role !== "client" || !profile.client_id) throw new Error("Este usuário não está vinculado a uma empresa.");
+        const { data: company } = await supabase.from("clients").select("name").eq("id", profile.client_id).maybeSingle();
+        if (company?.name) setBrandName(company.name);
 
         const { data: rows, error: postsError } = await supabase
           .from("posts")
@@ -146,10 +149,23 @@ export default function ClientApprovalsPage() {
       {posts.length === 0 ? <div className="client-approvals-empty"><span>✦</span><h2>Nenhuma publicação aguardando revisão.</h2><p>Quando a equipe VYRA enviar um novo conteúdo, ele aparecerá aqui.</p></div> :
         <div className="client-approval-list">{posts.map(post => <article className="client-approval-card" key={post.id}>
           <div className="client-approval-card-top"><span>{post.format || "CONTEÚDO"}</span><span className={post.status === "changes_requested" ? "is-changes" : ""}>{labels[post.status]}</span></div>
-          <h2>{post.title}</h2>
-          <p className="client-approval-date">{post.scheduled_for ? "DATA PREVISTA · " + new Date(post.scheduled_for + "T12:00:00").toLocaleDateString("pt-BR") : "SEM DATA PREVISTA"}</p>
-          {post.media_url ? (post.media_type?.startsWith("video/") ? <video className="client-approval-media" src={post.media_url} controls playsInline controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback /> : <img className="client-approval-media" src={post.media_url} alt={post.media_name || post.title} draggable={false} />) : <div className="client-approval-no-media">A equipe ainda não anexou uma foto ou vídeo.</div>}
-          {post.caption && <div className="client-approval-caption"><h3>Legenda / texto da publicação</h3><p>{post.caption}</p></div>}
+          <div className="client-approval-title-block"><h2>{post.title}</h2><p className="client-approval-date">{post.scheduled_for ? "DATA PREVISTA · " + new Date(post.scheduled_for + "T12:00:00").toLocaleDateString("pt-BR") : "SEM DATA PREVISTA"}</p></div>
+          <div className="client-instagram-preview">
+            <div className="client-instagram-header">
+              <span className="client-instagram-avatar">{brandName.trim().slice(0,1).toUpperCase()}</span>
+              <div className="client-instagram-account"><strong>{brandName}</strong><span>Prévia da publicação</span></div>
+              <span className="client-instagram-more">•••</span>
+            </div>
+            <div className="client-instagram-media">
+              {post.media_url ? (post.media_type?.startsWith("video/") ? <video className="client-approval-media" src={post.media_url} controls playsInline controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback /> : <img className="client-approval-media" src={post.media_url} alt={post.media_name || post.title} draggable={false} />) : <div className="client-approval-no-media">A equipe ainda não anexou uma foto ou vídeo.</div>}
+            </div>
+            <div className="client-instagram-actions" aria-hidden="true"><div><span className="client-instagram-heart">♡</span><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div><svg className="client-instagram-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+            <div className="client-instagram-caption">
+              <span className="client-instagram-likes">Curtidas</span>
+              {post.caption && <p><strong>{brandName}</strong> {post.caption}</p>}
+              <span className="client-instagram-comment-hint">Adicione um comentário...</span>
+            </div>
+          </div>
           <div className="client-approval-comments"><h3>Conversa sobre esta publicação</h3>
             {comments.filter(comment => comment.post_id === post.id).map(comment => <div className="client-approval-comment" key={comment.id}><p>{comment.body}</p><small>{comment.created_at ? new Date(comment.created_at).toLocaleString("pt-BR") : ""}</small></div>)}
             <textarea value={drafts[post.id] || ""} onChange={event => setDrafts(current => ({ ...current, [post.id]: event.target.value }))} placeholder="Escreva uma observação ou explique o ajuste necessário..." rows={3} />
