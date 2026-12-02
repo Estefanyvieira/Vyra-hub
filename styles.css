@@ -1420,3 +1420,16 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
 .portfolio-photo-packages-grid article p{margin:10px 0 0;color:#bdb4c4;font:400 11px/1.7 'Montserrat',sans-serif}
 @media(max-width:700px){.portfolio-photo-packages{padding:19px}.portfolio-photo-packages-grid{grid-template-columns:1fr}.portfolio-photo-packages-grid article{padding:17px}}
 
+
+
+/* Ordenação manual dos serviços no portfólio VYRA */
+.admin-portfolio-toolbar>span{line-height:1.8}
+.admin-portfolio-toolbar>span small{display:block;margin-top:4px;color:#a99caf;font:400 10px/1.6 'Montserrat',sans-serif;letter-spacing:.02em}
+.admin-portfolio-sortable{cursor:grab;transition:opacity .18s,transform .18s,border-color .18s,box-shadow .18s}
+.admin-portfolio-sortable:active{cursor:grabbing}
+.admin-portfolio-sortable.is-dragging{opacity:.42;transform:scale(.985);border-color:#b875ff;box-shadow:0 0 0 2px rgba(184,117,255,.18)}
+.portfolio-order-control{display:flex;align-items:center;gap:7px;color:#cdb0e8;font:700 8px 'Montserrat',sans-serif;letter-spacing:.1em;white-space:nowrap}
+.portfolio-order-control select{width:58px;min-height:34px;padding:6px 8px;border:1px solid #59416a;border-radius:5px;background:#17121d;color:#fff;font:600 12px 'Montserrat',sans-serif;letter-spacing:0}
+.portfolio-order-control select:focus{outline:1px solid #b875ff;border-color:#b875ff}
+.portfolio-drag-handle{display:inline-flex;align-items:center;justify-content:center;color:#b875ff;font-size:24px;line-height:1;cursor:grab;user-select:none;padding:0 3px}
+@media(max-width:600px){.portfolio-order-control{font-size:7px}.portfolio-order-control select{width:52px}.portfolio-drag-handle{font-size:21px}}
