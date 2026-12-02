@@ -1419,3 +1419,15 @@ button.briefing-print-button:focus-visible{outline:2px solid var(--client-accent
 .portfolio-photo-packages-grid strong{display:block;color:#d4aaff;font:700 13px 'Montserrat',sans-serif}
 .portfolio-photo-packages-grid article p{margin:10px 0 0;color:#bdb4c4;font:400 11px/1.7 'Montserrat',sans-serif}
 @media(max-width:700px){.portfolio-photo-packages{padding:19px}.portfolio-photo-packages-grid{grid-template-columns:1fr}.portfolio-photo-packages-grid article{padding:17px}}
+
+/* Criação de posts e artes no portfólio */
+.portfolio-creation-section{margin:32px 0 26px;padding:26px;border:1px solid rgba(184,117,255,.3);border-radius:12px;background:linear-gradient(145deg,rgba(184,117,255,.08),rgba(13,11,17,.96))}
+.portfolio-creation-section>.portfolio-photo-packages-heading{margin-bottom:24px}
+.portfolio-creation-group{margin-top:27px}
+.portfolio-creation-group>h3{margin:0 0 14px;color:#c58aff;font:700 9px 'Montserrat',sans-serif;letter-spacing:.17em}
+.portfolio-creation-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.portfolio-creation-grid article{min-height:150px}
+.portfolio-creation-grid article h3{font-size:17px;line-height:1.35}
+.portfolio-creation-featured{border-color:rgba(184,117,255,.75)!important;background:linear-gradient(145deg,rgba(91,52,119,.35),rgba(10,9,13,.9))!important;box-shadow:0 0 24px rgba(184,117,255,.09)}
+.portfolio-creation-note{margin:22px 0 0;color:#a99caf;font:400 10px/1.8 'Montserrat',sans-serif}
+@media(max-width:700px){.portfolio-creation-section{padding:19px}.portfolio-creation-grid{grid-template-columns:1fr}.portfolio-creation-grid article{min-height:0}}
