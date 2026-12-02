@@ -18,6 +18,8 @@ type Post = {
   media_path: string | null;
   media_type: string | null;
   media_name: string | null;
+  briefing_id?: string | null;
+  briefing_video_id?: string | null;
   media_url?: string | null;
 };
 const statusLabels: Record<Post["status"], string> = {
@@ -45,6 +47,7 @@ export default function ContentPage() {
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [calendarActive, setCalendarActive] = useState(false);
+  const [selectedCalendarPost, setSelectedCalendarPost] = useState<Post | null>(null);
 
   useEffect(() => {
     const syncCalendarSelection = () => setCalendarActive(window.location.hash === "#calendario-geral");
@@ -100,7 +103,7 @@ export default function ContentPage() {
       if (profile?.role !== "admin") { router.replace(profile?.role === "client" ? "/cliente" : "/login"); return; }
       const [{ data: clientRows, error: clientError }, { data: postRows, error: postError }] = await Promise.all([
         supabase.from("clients").select("id,name,brand_color").order("name"),
-        supabase.from("posts").select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name").order("scheduled_for", { ascending: true }),
+        supabase.from("posts").select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name,briefing_id,briefing_video_id").order("scheduled_for", { ascending: true }),
       ]);
       if (!active) return;
       if (clientError || postError) setFeedback("Não foi possível carregar os dados. Atualize a página e tente novamente.");
@@ -240,6 +243,12 @@ export default function ContentPage() {
     setSaving(false);
   }
 
+  async function markAsPublished(post: Post) {
+    await updateStatus(post, "published");
+    setSelectedCalendarPost(current => current?.id === post.id ? { ...current, status: "published" } : current);
+    setFeedback("Conteúdo marcado como publicado e enviado para a Biblioteca de Conteúdos.");
+  }
+
   async function updateStatus(post: Post, status: Post["status"]) {
     setFeedback("");
     const { error } = await supabaseBrowser().from("posts").update({ status }).eq("id", post.id);
@@ -324,8 +333,12 @@ export default function ContentPage() {
               </div>;
             })}
           </div>
-          <p className="calendar-note">As publicações com data prevista aparecem automaticamente neste calendário. Ao mudar o status, a cor é atualizada.</p>
+          <p className="calendar-note">As publicações com data prevista aparecem automaticamente neste calendário. Selecione uma publicação para ver os detalhes e marcar quando já tiver sido publicada.</p>
         </div>
+        {selectedCalendarPost && <section className="content-publish-panel" aria-live="polite"><div className="content-publish-panel-head"><div><p className="section-index">PUBLICAÇÃO SELECIONADA</p><h3>{selectedCalendarPost.title}</h3><p>{clients.find(client=>client.id===selectedCalendarPost.client_id)?.name || "Cliente"} · {selectedCalendarPost.format || "Conteúdo"} · {selectedCalendarPost.scheduled_for ? new Date(selectedCalendarPost.scheduled_for+"T12:00:00").toLocaleDateString("pt-BR") : "Sem data"}</p></div><button type="button" className="briefing-secondary" onClick={()=>setSelectedCalendarPost(null)}>Fechar</button></div>
+          {selectedCalendarPost.caption && <p className="content-post-caption">{selectedCalendarPost.caption}</p>}
+          {selectedCalendarPost.media_url && <div className="content-post-media">{selectedCalendarPost.media_type?.startsWith("video/") ? <video src={selectedCalendarPost.media_url} controls playsInline/> : <img src={selectedCalendarPost.media_url} alt={selectedCalendarPost.media_name || selectedCalendarPost.title}/>}</div>}
+          <div className="content-publish-actions"><span>Status atual: <strong>{statusLabels[selectedCalendarPost.status]}</strong></span>{selectedCalendarPost.status === "published" ? <span className="pill">Já está na biblioteca</span> : <button type="button" className="button" onClick={()=>markAsPublished(selectedCalendarPost)}>Marcar como conteúdo já publicado</button>}</div></section>}
         {visiblePosts.length===0 ? <div className="clients-empty"><h3>Nenhuma publicação por aqui ainda.</h3><p>Cadastre a primeira publicação usando o formulário acima.</p></div> : <div className="content-post-list">{visiblePosts.map(post=><article className="content-post" key={post.id}>
           <div className="content-post-top"><span className="feature-tag">{clients.find(c=>c.id===post.client_id)?.name ?? "Empresa"}</span><span className="pill">{statusLabels[post.status]}</span></div>
           <h3>{post.title}</h3><p className="content-post-meta">{post.format || "Formato não definido"} · {post.scheduled_for ? new Date(post.scheduled_for+"T12:00:00").toLocaleDateString("pt-BR") : "Sem data definida"}</p>
