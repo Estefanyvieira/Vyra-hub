@@ -38,6 +38,7 @@ export default function ClientApprovalsPage() {
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
   const [brandName, setBrandName] = useState("sua marca");
+  const [brandLogo, setBrandLogo] = useState("");
 
   useEffect(() => {
     const blockContextMenu = (event: MouseEvent) => event.preventDefault();
@@ -59,8 +60,12 @@ export default function ClientApprovalsPage() {
         if (profileError || !profile) throw new Error("Não foi possível identificar seu acesso.");
         if (profile.role === "admin") { router.replace("/dashboard"); return; }
         if (profile.role !== "client" || !profile.client_id) throw new Error("Este usuário não está vinculado a uma empresa.");
-        const { data: company } = await supabase.from("clients").select("name").eq("id", profile.client_id).maybeSingle();
+        const { data: company } = await supabase.from("clients").select("name,logo_url").eq("id", profile.client_id).maybeSingle();
         if (company?.name) setBrandName(company.name);
+        if (company?.logo_url) {
+          const { data: logoData } = await supabase.storage.from("client-logos").createSignedUrl(company.logo_url, 3600);
+          if (logoData?.signedUrl) setBrandLogo(logoData.signedUrl);
+        }
 
         const { data: rows, error: postsError } = await supabase
           .from("posts")
@@ -152,7 +157,7 @@ export default function ClientApprovalsPage() {
           <div className="client-approval-title-block"><h2>{post.title}</h2><p className="client-approval-date">{post.scheduled_for ? "DATA PREVISTA · " + new Date(post.scheduled_for + "T12:00:00").toLocaleDateString("pt-BR") : "SEM DATA PREVISTA"}</p></div>
           <div className="client-instagram-preview">
             <div className="client-instagram-header">
-              <span className="client-instagram-avatar">{brandName.trim().slice(0,1).toUpperCase()}</span>
+              <span className="client-instagram-avatar">{brandLogo ? <img src={brandLogo} alt={`Logo de ${brandName}`} /> : brandName.trim().slice(0,1).toUpperCase()}</span>
               <div className="client-instagram-account"><strong>{brandName}</strong><span>Prévia da publicação</span></div>
               <span className="client-instagram-more">•••</span>
             </div>
