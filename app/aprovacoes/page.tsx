@@ -10,7 +10,7 @@ type Post = {
   id: string; client_id: string; title: string; caption: string | null;
   format: string | null; scheduled_for: string | null; status: Status;
   media_path: string | null; media_type: string | null; media_name: string | null;
-  media_url?: string | null; client_name?: string;
+  media_url?: string | null; client_name?: string; client_logo_url?: string | null;
 };
 type Comment = { id: string; post_id: string; author_id: string; body: string; created_at: string; author_name?: string; author_role?: string };
 type Filter = "all" | "pending" | "changes_requested" | "approved" | "published";
@@ -47,15 +47,17 @@ export default function AdminApprovalsPage() {
         if (profile.role !== "admin") { router.replace(profile.role === "client" ? "/cliente" : "/login"); return; }
 
         const [{ data: clientRows, error: clientsError }, { data: postRows, error: postsError }] = await Promise.all([
-          supabase.from("clients").select("id,name").order("name"),
+          supabase.from("clients").select("id,name,logo_url").order("name"),
           supabase.from("posts").select("id,client_id,title,caption,format,scheduled_for,status,media_path,media_type,media_name").order("scheduled_for", { ascending: true })
         ]);
         if (clientsError || postsError) throw new Error("Não foi possível carregar as publicações da agência.");
-        const clientNames = new Map<string, string>((clientRows ?? []).map((client: {id:string;name:string}) => [client.id, client.name] as [string, string]));
+        const clientNames = new Map<string, {name:string;logo_url:string|null}>((clientRows ?? []).map((client: {id:string;name:string;logo_url:string|null}) => [client.id, {name:client.name,logo_url:client.logo_url}]));
         const withMedia = await Promise.all(((postRows ?? []) as Post[]).map(async post => {
-          if (!post.media_path) return { ...post, client_name: clientNames.get(post.client_id) || "Empresa" };
-          const { data } = await supabase.storage.from("client-content").createSignedUrl(post.media_path, 600);
-          return { ...post, client_name: clientNames.get(post.client_id) || "Empresa", media_url: data?.signedUrl ?? null };
+          const client = clientNames.get(post.client_id);
+          const mediaPromise = post.media_path ? supabase.storage.from("client-content").createSignedUrl(post.media_path, 600) : Promise.resolve({ data: null });
+          const logoPromise = client?.logo_url ? supabase.storage.from("client-logos").createSignedUrl(client.logo_url, 3600) : Promise.resolve({ data: null });
+          const [mediaResult, logoResult] = await Promise.all([mediaPromise, logoPromise]);
+          return { ...post, client_name: client?.name || "Empresa", media_url: mediaResult.data?.signedUrl ?? null, client_logo_url: logoResult.data?.signedUrl ?? null };
         }));
         const ids = withMedia.map(post => post.id);
         let commentRows: Comment[] = [];
@@ -158,8 +160,19 @@ export default function AdminApprovalsPage() {
         {visible.length === 0 ? <div className="clients-empty"><span>✦</span><h3>Nenhuma publicação nesta etapa.</h3><p>Quando houver conteúdos neste status, eles aparecerão aqui.</p></div> :
           <div className="approval-admin-list">{visible.map(post => <article className="approval-admin-card" key={post.id}>
             <div className="approval-admin-card-head"><div><span className="approval-admin-client">{post.client_name}</span><h2>{post.title}</h2><p>{post.format || "Conteúdo"} · {post.scheduled_for ? new Date(post.scheduled_for + "T12:00:00").toLocaleDateString("pt-BR") : "Sem data prevista"}</p></div><span className={"approval-admin-status status-" + post.status}>{labels[post.status]}</span></div>
-            {post.media_url ? (post.media_type?.startsWith("video/") ? <video className="approval-admin-media" src={post.media_url} controls playsInline controlsList="nodownload noplaybackrate" disablePictureInPicture /> : <img className="approval-admin-media" src={post.media_url} alt={post.media_name || post.title} />) : <div className="approval-admin-no-media">Nenhum arquivo anexado a esta publicação.</div>}
-            {post.caption && <div className="approval-admin-caption"><h3>Legenda / texto</h3><p>{post.caption}</p></div>}
+            {post.status !== "draft" ? <div className="client-instagram-preview">
+              <div className="client-instagram-header">
+                <span className="client-instagram-avatar">{post.client_logo_url ? <img src={post.client_logo_url} alt={`Logo de ${post.client_name || "cliente"}`} /> : (post.client_name || "Empresa").trim().slice(0,1).toUpperCase()}</span>
+                <div className="client-instagram-account"><strong>{post.client_name || "Empresa"}</strong><span>Prévia da publicação</span></div>
+                <span className="client-instagram-more">•••</span>
+              </div>
+              <div className="client-instagram-media">
+                {post.media_url ? (post.media_type?.startsWith("video/") ? <video className="client-approval-media" src={post.media_url} controls playsInline controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback /> : <img className="client-approval-media" src={post.media_url} alt={post.media_name || post.title} draggable={false} />) : <div className="client-approval-no-media">Nenhum arquivo anexado a esta publicação.</div>}
+              </div>
+              <div className="client-instagram-actions" aria-hidden="true"><div><span className="client-instagram-heart">♡</span><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div><svg className="client-instagram-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+              <div className="client-instagram-caption"><span className="client-instagram-likes">Curtidas</span>{post.caption && <p><strong>{post.client_name || "Empresa"}</strong> {post.caption}</p>}<span className="client-instagram-comment-hint">Adicione um comentário...</span></div>
+            </div> : post.media_url ? (post.media_type?.startsWith("video/") ? <video className="approval-admin-media" src={post.media_url} controls playsInline controlsList="nodownload noplaybackrate" disablePictureInPicture /> : <img className="approval-admin-media" src={post.media_url} alt={post.media_name || post.title} />) : <div className="approval-admin-no-media">Nenhum arquivo anexado a esta publicação.</div>}
+            {post.status === "draft" && post.caption && <div className="approval-admin-caption"><h3>Legenda / texto</h3><p>{post.caption}</p></div>}
             <div className="approval-admin-conversation"><h3>Conversa com o cliente</h3>
               {comments.filter(comment => comment.post_id === post.id).length === 0 ? <p className="approval-admin-no-comments">Ainda não há comentários nesta publicação.</p> : comments.filter(comment => comment.post_id === post.id).map(comment => <div className="approval-admin-comment" key={comment.id}><strong>{comment.author_name}{comment.author_role === "admin" ? " · VYRA" : " · CLIENTE"}</strong><p>{comment.body}</p><small>{new Date(comment.created_at).toLocaleString("pt-BR")}</small></div>)}
               <textarea rows={3} value={drafts[post.id] || ""} onChange={event => setDrafts(current => ({ ...current, [post.id]: event.target.value }))} placeholder="Escreva uma mensagem para o cliente..." />
