@@ -28,7 +28,7 @@ export default function ClientPortfolioPage(){
   if(se){if(alive){setError("Não foi possível carregar o portfólio neste momento.");setLoading(false);}return;}
   const serviceList=(serviceRows||[]) as Service[];const ids=serviceList.map(s=>s.id);
   // Serviços adicionais são globais: buscar sem os filtros de exibição dos serviços principais.
-  const {data:extraRows}=await sb.from("services").select("additional_services").order("display_order");
+  const {data:extraRows}=await sb.from("services").select("additional_services,post_creation_content").order("display_order");
   const extraList=(extraRows||[]).map((row:any)=>row.additional_services).find((list:any)=>Array.isArray(list)&&list.some((item:any)=>item?.name?.trim()||item?.price?.trim()))||serviceList.find(s=>Array.isArray(s.additional_services)&&s.additional_services.some(item=>item.name?.trim()||item.price?.trim()))?.additional_services||[];
   const {data:itemRows,error:ie}=ids.length?await sb.from("service_items").select("*").in("service_id",ids).order("display_order"):{data:[],error:null};
   if(ie){if(alive){setError("Não foi possível carregar todos os detalhes do portfólio.");setLoading(false);}return;}
