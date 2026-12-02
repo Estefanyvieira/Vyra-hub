@@ -326,9 +326,9 @@ export default function ContentPage() {
               const today = date && dateKey(date) === dateKey(new Date());
               return <div className={`calendar-day${date ? "" : " calendar-day-empty"}${today ? " calendar-day-today" : ""}`} key={key}>
                 {date && <><span className="calendar-day-number">{date.getDate()}</span><div className="calendar-day-events">
-                  {dayPosts.map(post => <div className={calendarPostClass(post)} key={post.id} style={calendarPostStyle(post)} title={`${post.title} — ${statusLabels[post.status]}`}>
+                  {dayPosts.map(post => <button type="button" className={calendarPostClass(post)} key={post.id} style={calendarPostStyle(post)} title={`${post.title} — ${statusLabels[post.status]}`} onClick={() => setSelectedCalendarPost(post)}>
                     <strong>{post.title}</strong><small>{clients.find(client=>client.id===post.client_id)?.name ?? "Cliente"} · {statusLabels[post.status]}</small>
-                  </div>)}
+                  </button>)}
                 </div></>}
               </div>;
             })}
